@@ -174,7 +174,9 @@ class InventoryRequest extends Model
     protected function applyChange(): void
     {
         $p = $this->payload ?? [];
-        $item = $this->item;
+        $item = $this->type === 'add'
+            ? null
+            : InventoryItem::whereKey($this->inventory_item_id)->lockForUpdate()->first();
 
         if ($this->type !== 'add' && ! $item) {
             throw new RuntimeException('This item no longer exists, so the request cannot be approved. Please decline it.');
@@ -208,6 +210,9 @@ class InventoryRequest extends Model
                 break;
 
             case 'delete':
+                if (DB::table('transaction_material_usages')->where('inventory_item_id', $item->id)->exists()) {
+                    throw new RuntimeException('This item is referenced by completed transaction material records and cannot be deleted.');
+                }
                 $item->delete();
                 break;
         }

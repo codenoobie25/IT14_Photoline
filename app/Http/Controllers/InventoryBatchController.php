@@ -45,12 +45,17 @@ class InventoryBatchController extends Controller
 
     public function storeBatch(Request $request)
     {
+        $expiryRules = ['nullable', 'date'];
+        if ($request->filled('received_date')) {
+            $expiryRules[] = 'after_or_equal:received_date';
+        }
+
         $data = $request->validate([
             'inventory_item_id' => ['required', 'integer', 'exists:inventory_items,id'],
             'batch_number' => ['nullable', 'string', 'max:80'],
             'quantity' => ['required', 'integer', 'min:1', 'max:100000000'],
             'received_date' => ['nullable', 'date'],
-            'expiry_date' => ['nullable', 'date', 'after_or_equal:received_date'],
+            'expiry_date' => $expiryRules,
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 

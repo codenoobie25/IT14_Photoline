@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         $columns = [
-            'first_name' => fn (Blueprint $table) => $table->string('first_name')->after('name'),
+            'first_name' => fn (Blueprint $table) => $table->string('first_name')->nullable()->after('name'),
             'middle_name' => fn (Blueprint $table) => $table->string('middle_name')->nullable()->after('first_name'),
-            'last_name' => fn (Blueprint $table) => $table->string('last_name')->after('middle_name'),
+            'last_name' => fn (Blueprint $table) => $table->string('last_name')->nullable()->after('middle_name'),
         ];
 
         foreach ($columns as $column => $definition) {

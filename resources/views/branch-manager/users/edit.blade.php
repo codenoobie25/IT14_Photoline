@@ -1,4 +1,3 @@
-```blade
 <x-app-layout>
     <link rel="stylesheet" href="{{ asset('css/branch-manager/users.css') }}">
 
@@ -151,4 +150,3 @@
         </div>
     </div>
 </x-app-layout>
-```

@@ -26,13 +26,25 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $validated = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if (
+            strtolower((string) $user->email) === 'photolinemanager@gmail.com'
+            && strtolower((string) ($validated['email'] ?? '')) !== 'photolinemanager@gmail.com'
+        ) {
+            return Redirect::route('profile.edit')->withErrors([
+                'email' => 'The designated Branch Manager email cannot be changed.',
+            ]);
         }
 
-        $request->user()->save();
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -42,13 +54,20 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        if (strtolower((string) $user->email) === 'photolinemanager@gmail.com') {
+            return Redirect::route('profile.edit')->withErrors([
+                'password' => 'The designated Branch Manager account cannot be deleted.',
+            ], 'userDeletion');
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
-
-        Auth::logout();
+        Auth::guard('web')->logout();
+        Auth::guard('staff')->logout();
 
         $user->delete();
 

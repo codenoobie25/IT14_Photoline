@@ -122,18 +122,41 @@ class CustomerTransactionController extends Controller
         $data = $this->validateTransaction($request, $transaction);
 
         DB::transaction(function () use ($transaction, $data) {
+            $locked = CustomerTransaction::whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+            $this->ensurePending($locked);
+
+            $subtotalCents = 0;
+            foreach ($data['details'] as $row) {
+                $subtotalCents += (int) round(((float) $row['amount']) * 100) * (int) $row['quantity'];
+            }
+            $subtotal = $subtotalCents / 100;
+            $discountType = $data['discount_type'] ?? null;
+            $discountValue = $discountType ? (float) ($data['discount_value'] ?? 0) : 0.0;
+            $discount = match ($discountType) {
+                'percentage' => round($subtotal * $discountValue / 100, 2),
+                'fixed' => round($discountValue, 2),
+                default => 0.0,
+            };
+            $finalTotal = round($subtotal - $discount, 2);
+
+            if ($finalTotal < $locked->amount_paid) {
+                throw ValidationException::withMessages([
+                    'details' => 'The new total due (₱' . number_format($finalTotal, 2) . ') is lower than the ₱' . number_format($locked->amount_paid, 2) . ' already paid on this transaction.',
+                ]);
+            }
+
             // payments are not touched here, they keep their own history
-            $transaction->update([
+            $locked->update([
                 'customer_name' => trim($data['customer_name']),
                 'customer_contact_number' => $data['customer_contact_number'] ?? null,
                 'customer_address' => trim($data['customer_address'] ?? '') ?: null,
                 'transaction_date' => $data['transaction_date'],
-                'discount_type' => $data['discount_type'] ?? null,
-                'discount_value' => $data['discount_type'] ? ($data['discount_value'] ?? 0) : 0,
+                'discount_type' => $discountType,
+                'discount_value' => $discountType ? ($data['discount_value'] ?? 0) : 0,
             ]);
 
-            $transaction->details()->delete();
-            $transaction->details()->createMany($data['details']);
+            $locked->details()->delete();
+            $locked->details()->createMany($data['details']);
         });
 
         return redirect()
@@ -212,6 +235,9 @@ class CustomerTransactionController extends Controller
             $productRows = [];
             foreach ($transaction->details as $detail) {
                 if (($detail->line_type ?? 'service') === 'product' || $detail->inventory_item_id) {
+                    if (! $detail->inventory_item_id) {
+                        throw ValidationException::withMessages(['products' => 'A selected merchandise product was deleted from inventory. Edit the transaction before completing it.']);
+                    }
                     $productRows[$detail->inventory_item_id] = ($productRows[$detail->inventory_item_id] ?? 0) + (int) $detail->quantity;
                     continue;
                 }
@@ -232,8 +258,8 @@ class CustomerTransactionController extends Controller
             }
 
             foreach ($productRows as $itemId => $sold) {
-                $product = InventoryItem::whereKey($itemId)->lockForUpdate()->firstOrFail();
-                if ($product->item_type !== 'merchandise' || $product->quantity < $sold) {
+                $product = InventoryItem::whereKey($itemId)->lockForUpdate()->first();
+                if (! $product || $product->item_type !== 'merchandise' || $product->quantity < $sold) {
                     throw ValidationException::withMessages(['products' => 'A selected merchandise product is no longer available in the required quantity. No stock was changed.']);
                 }
             }
@@ -322,6 +348,10 @@ class CustomerTransactionController extends Controller
     {
         $batches = InventoryBatch::where('inventory_item_id', $itemId)
             ->where('quantity', '>', 0)
+            ->where(function ($q) {
+                $q->whereNull('expiry_date')
+                    ->orWhereDate('expiry_date', '>=', now()->toDateString());
+            })
             ->orderByRaw('expiry_date IS NULL')
             ->orderBy('expiry_date')
             ->orderBy('id')
@@ -413,13 +443,16 @@ class CustomerTransactionController extends Controller
         unset($detail);
 
         $subtotal = $subtotalCents / 100;
-        $discountValue = (float) ($data['discount_value'] ?? 0);
-        if (($data['discount_type'] ?? null) === 'percentage' && $discountValue > 100) {
+        $discountType = $data['discount_type'] ?? null;
+        $discountValue = $discountType ? (float) ($data['discount_value'] ?? 0) : 0.0;
+        if ($discountType === 'percentage' && $discountValue > 100) {
             throw ValidationException::withMessages(['discount_value' => 'A percentage discount cannot exceed 100%.']);
         }
-        $discount = ($data['discount_type'] ?? null) === 'percentage'
-            ? round($subtotal * $discountValue / 100, 2)
-            : round($discountValue, 2);
+        $discount = match ($discountType) {
+            'percentage' => round($subtotal * $discountValue / 100, 2),
+            'fixed' => round($discountValue, 2),
+            default => 0.0,
+        };
         if ($discount > $subtotal) {
             throw ValidationException::withMessages(['discount_value' => 'The discount cannot exceed the subtotal.']);
         }
