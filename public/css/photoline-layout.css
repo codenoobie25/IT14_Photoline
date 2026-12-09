@@ -362,3 +362,128 @@ body {
         padding: 15px 16px;
     }
 }
+
+.photoline-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.photoline-sidebar-close {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.photoline-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 950;
+}
+
+.photoline-backdrop.is-visible {
+    display: block;
+}
+
+a.photoline-account {
+    text-decoration: none;
+    transition: background .15s ease;
+}
+
+a.photoline-account:hover,
+a.photoline-account.active {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.photoline-nav-link:focus-visible,
+.photoline-logout:focus-visible,
+.photoline-menu-toggle:focus-visible,
+.photoline-sidebar-close:focus-visible,
+a.photoline-account:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    .photoline-sidebar-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Shared Photoline pagination */
+.pl-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.pl-pagination-info {
+    color: #52627a;
+    font-size: 13px;
+}
+
+.pl-pagination-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid #d9e2ee;
+    border-radius: 8px;
+    background: #fff;
+    color: #172033;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+a.pl-page-link:hover {
+    background: #eef4ff;
+    border-color: #93c5fd;
+    color: #0b47b7;
+}
+
+a.pl-page-link:focus-visible {
+    outline: 2px solid #1769e8;
+    outline-offset: 2px;
+}
+
+.pl-page-item.is-active .pl-page-link {
+    background: #1769e8;
+    border-color: #1769e8;
+    color: #fff;
+}
+
+.pl-page-item.is-disabled .pl-page-link {
+    color: #94a3b8;
+    background: #f8fafc;
+    cursor: not-allowed;
+}

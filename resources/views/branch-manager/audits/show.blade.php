@@ -18,7 +18,7 @@
                 Finalized on {{ ($audit->finalized_at ?? $audit->updated_at)?->format('M d, Y g:i A') }}. This record is read-only.
             </div>
         @else
-            <div class="users-alert">This audit is still a draft. The auditor may continue counting items.</div>
+            <div class="users-alert" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e">This audit is still a draft. The auditor may continue counting items.</div>
         @endif
 
         <div class="users-card" style="overflow-x:auto">
@@ -35,27 +35,29 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($audit->items as $item)
+                    @forelse ($audit->items as $item)
                         <tr>
                             <td>{{ $item->item_code }}</td>
                             <td>{{ $item->item_name }}</td>
                             <td>{{ $item->recorded_quantity }} {{ $item->unit }}</td>
                             <td>{{ $item->physical_quantity ?? 'Not counted' }}</td>
-                            <td>{{ is_null($item->physical_quantity) ? '—' : ($item->physical_quantity - $item->recorded_quantity) }}</td>
+                            <td>{{ is_null($item->physical_quantity) ? '—' : ((($item->physical_quantity - $item->recorded_quantity) > 0 ? '+' : '') . ($item->physical_quantity - $item->recorded_quantity)) }}</td>
                             <td>
                                 @if (is_null($item->physical_quantity))
                                     Not counted
                                 @elseif ($item->physical_quantity < $item->recorded_quantity)
-                                    Shortage
+                                    <span class="audit-status-badge audit-status-shortage">Shortage</span>
                                 @elseif ($item->physical_quantity > $item->recorded_quantity)
-                                    Excess
+                                    <span class="audit-status-badge audit-status-excess">Excess</span>
                                 @else
-                                    Match
+                                    <span class="audit-status-badge audit-status-matched">Matched</span>
                                 @endif
                             </td>
                             <td>{{ $item->remarks ?: '—' }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="7" class="users-empty">No items recorded in this audit.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

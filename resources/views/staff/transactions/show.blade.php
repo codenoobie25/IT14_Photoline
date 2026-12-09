@@ -126,7 +126,7 @@
                         A reason is required. This cannot be undone.
                     </p>
 
-                    <form method="POST" action="{{ route('staff.transactions.void', $transaction) }}" class="transaction-void-row" data-confirm="{{ $voidWarning }}" data-confirm-title="Void transaction" data-confirm-ok="Void">
+                    <form method="POST" action="{{ route('staff.transactions.void', $transaction) }}" class="transaction-void-row" data-confirm="{{ $voidWarning }}" data-confirm-title="Void transaction" data-confirm-ok="Void" data-confirm-danger="true">
                         @csrf
                         <input type="text" name="void_reason" maxlength="255" required value="{{ old('void_reason') }}" placeholder="Reason for voiding (required)" aria-label="Reason for voiding">
                         <button class="transaction-danger-button" type="submit">Void Transaction</button>
@@ -143,15 +143,21 @@
 
             {{-- another payment can be added any time while there is a balance --}}
             @if ($transaction->status !== 'Voided' && $transaction->balance > 0)
+                @php($balancePlain = number_format($transaction->balance, 2, '.', ''))
                 <section class="transaction-form-card">
                     <div class="transaction-form-section-head"><h2>Record Payment</h2></div>
 
-                    <form method="POST" action="{{ route('staff.transactions.payments.store', $transaction) }}" class="transaction-record-payment">
+                    <form method="POST" action="{{ route('staff.transactions.payments.store', $transaction) }}" class="transaction-record-payment" data-confirm="Record this payment on transaction {{ $transaction->control_number }}? Recorded payments cannot be edited." data-confirm-title="Record payment" data-confirm-ok="Record Payment">
                         @csrf
 
-                        <label class="transaction-field">Amount (₱)
-                            <input type="number" name="amount" min="0.01" max="{{ number_format($transaction->balance, 2, '.', '') }}" step="0.01" required value="{{ old('amount') }}">
-                        </label>
+                        <div class="transaction-field">
+                            <label for="recordPaymentAmount">Amount (₱)</label>
+                            <input id="recordPaymentAmount" type="number" name="amount" min="0.01" max="{{ $balancePlain }}" step="0.01" required value="{{ old('amount') }}" placeholder="Up to {{ number_format($transaction->balance, 2) }}">
+                            <div class="transaction-pay-full-row">
+                                <span class="payment-field-help">Balance: ₱{{ number_format($transaction->balance, 2) }}</span>
+                                <button type="button" class="transaction-pay-full-btn" onclick="document.getElementById('recordPaymentAmount').value='{{ $balancePlain }}'">Pay Full Balance</button>
+                            </div>
+                        </div>
 
                         <label class="transaction-field">Payment Method
                             <select name="payment_type" required>

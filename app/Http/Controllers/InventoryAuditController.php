@@ -232,15 +232,41 @@ class InventoryAuditController extends Controller
         return redirect()->route('staff.audits.show', $audit)->with('success', 'Audit changes saved. You can continue editing until you finalize it.');
     }
 
-    public function finalize(InventoryAudit $audit)
+    public function finalize(Request $request, InventoryAudit $audit)
     {
         $this->ensureStaffOwnsAudit($audit);
 
-        DB::transaction(function () use ($audit) {
+        $validated = $request->has('items')
+            ? $request->validate([
+                'items' => ['required', 'array'],
+                'items.*.physical_quantity' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
+                'items.*.remarks' => ['nullable', 'string', 'max:500'],
+            ])
+            : null;
+
+        DB::transaction(function () use ($audit, $validated) {
             $lockedAudit = InventoryAudit::whereKey($audit->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedAudit->isFinalized()) {
                 abort(403, 'This audit is already finalized and cannot be changed.');
+            }
+
+            if ($validated !== null) {
+                $existingItems = $lockedAudit->items()->get()->keyBy('id');
+                foreach ($validated['items'] as $itemId => $row) {
+                    $item = $existingItems->get((int) $itemId);
+                    if (! $item) {
+                        continue;
+                    }
+                    $physical = array_key_exists('physical_quantity', $row) && $row['physical_quantity'] !== null && $row['physical_quantity'] !== ''
+                        ? (int) $row['physical_quantity']
+                        : null;
+                    $item->update([
+                        'physical_quantity' => $physical,
+                        'remarks' => isset($row['remarks']) ? (trim((string) $row['remarks']) ?: null) : $item->remarks,
+                        'counted_at' => $physical !== null ? ($item->counted_at ?? now()) : null,
+                    ]);
+                }
             }
 
             if ($lockedAudit->items()->whereNull('physical_quantity')->exists()) {

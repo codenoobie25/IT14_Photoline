@@ -124,7 +124,8 @@
     color: #92400e;
 }
 
-.transaction-status-claimed {
+.transaction-status-claimed,
+.transaction-status-completed {
     background: #d1fae5;
     color: #065f46;
 }
@@ -538,8 +539,64 @@
 
 @media (max-width: 1000px) {
     .transaction-detail-layout { grid-template-columns: 1fr; }
+    .transaction-detail-side { order: -1; }
 }
 
 @media (max-width: 520px) {
     .transaction-void-row { flex-direction: column; }
+}
+
+.transaction-inline-error {
+    display: none;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.transaction-inline-error.is-visible {
+    display: block;
+}
+
+.transaction-empty-rows {
+    padding: 18px 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #52627a;
+    font-size: 13px;
+    text-align: center;
+}
+
+.transaction-pay-full-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.transaction-pay-full-btn {
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.transaction-pay-full-btn:hover {
+    background: #dbeafe;
+}
+
+.transaction-pay-full-btn:focus-visible {
+    outline: 2px solid #1769e8;
+    outline-offset: 2px;
 }

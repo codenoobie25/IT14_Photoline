@@ -102,3 +102,22 @@
 .pl-confirm-ok:hover {
     background: #194eae;
 }
+
+.pl-confirm-ok.is-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.pl-confirm-ok.is-danger:hover {
+    background: #b91c1c;
+}
+
+.pl-confirm-icon.is-danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.pl-confirm-btn:focus-visible {
+    outline: 2px solid #1769e8;
+    outline-offset: 2px;
+}

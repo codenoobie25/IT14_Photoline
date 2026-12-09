@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Photoline') }} | Staff</title>
+    <title>{{ $title ?? 'Staff' }} | {{ config('app.name', 'Photoline') }}</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -17,43 +17,58 @@
     @php($staffUser = auth('staff')->user())
 
     <div class="staffui-shell">
+        <div class="staffui-backdrop" id="staffuiBackdrop" aria-hidden="true"></div>
         <aside class="staffui-sidebar" id="staffuiSidebar">
-            <a href="{{ route('staff.dashboard') }}" class="staffui-brand">
-                <span class="staffui-brand-name">PHOTO<span>LINE</span></span>
-                <span class="staffui-brand-tag">STAFF PORTAL</span>
-            </a>
+            <div class="staffui-brand-row">
+                <a href="{{ route('staff.dashboard') }}" class="staffui-brand">
+                    <span class="staffui-brand-name">PHOTO<span>LINE</span></span>
+                    <span class="staffui-brand-tag">STAFF PORTAL</span>
+                </a>
+                <button type="button" class="staffui-sidebar-close" id="staffuiSidebarClose" aria-label="Close navigation">&times;</button>
+            </div>
 
             <div class="staffui-menu-label">WORKSPACE</div>
 
-            <nav class="staffui-menu">
+            <nav class="staffui-menu" aria-label="Staff navigation">
                 <a href="{{ route('staff.dashboard') }}"
-                   class="staffui-link {{ request()->routeIs('staff.dashboard') ? 'is-active' : '' }}">
-                    <span class="staffui-icon">▦</span>
+                   class="staffui-link {{ request()->routeIs('staff.dashboard') ? 'is-active' : '' }}"
+                   @if (request()->routeIs('staff.dashboard')) aria-current="page" @endif>
+                    <span class="staffui-icon" aria-hidden="true">▦</span>
                     <span>Dashboard</span>
                 </a>
 
                 <a href="{{ route('staff.transactions') }}"
-                   class="staffui-link {{ request()->routeIs('staff.transactions') ? 'is-active' : '' }}">
-                    <span class="staffui-icon">⇄</span>
+                   class="staffui-link {{ request()->routeIs('staff.transactions*') ? 'is-active' : '' }}"
+                   @if (request()->routeIs('staff.transactions*')) aria-current="page" @endif>
+                    <span class="staffui-icon" aria-hidden="true">⇄</span>
                     <span>Transactions</span>
                 </a>
 
                 <a href="{{ route('staff.inventory') }}"
-                   class="staffui-link {{ request()->routeIs('staff.inventory*') ? 'is-active' : '' }}">
-                    <span class="staffui-icon">▣</span>
+                   class="staffui-link {{ request()->routeIs('staff.inventory', 'staff.inventory.*') ? 'is-active' : '' }}"
+                   @if (request()->routeIs('staff.inventory', 'staff.inventory.*')) aria-current="page" @endif>
+                    <span class="staffui-icon" aria-hidden="true">▣</span>
                     <span>Inventory</span>
                 </a>
 
+                <a href="{{ route('staff.inventory-batches.index') }}"
+                   class="staffui-link {{ request()->routeIs('staff.inventory-batches.*') ? 'is-active' : '' }}"
+                   @if (request()->routeIs('staff.inventory-batches.*')) aria-current="page" @endif>
+                    <span class="staffui-icon" aria-hidden="true">◫</span>
+                    <span>Stock Batches</span>
+                </a>
+
                 <a href="{{ route('staff.audits') }}"
-                   class="staffui-link {{ request()->routeIs('staff.audits*') ? 'is-active' : '' }}">
-                    <span class="staffui-icon">☷</span>
+                   class="staffui-link {{ request()->routeIs('staff.audits*') ? 'is-active' : '' }}"
+                   @if (request()->routeIs('staff.audits*')) aria-current="page" @endif>
+                    <span class="staffui-icon" aria-hidden="true">☷</span>
                     <span>Audits</span>
                 </a>
             </nav>
 
             <div class="staffui-sidebar-bottom">
                 <div class="staffui-account">
-                    <div class="staffui-avatar">{{ strtoupper(substr($staffUser->first_name ?? 'S', 0, 1)) }}</div>
+                    <div class="staffui-avatar" aria-hidden="true">{{ strtoupper(substr($staffUser->first_name ?? 'S', 0, 1)) }}</div>
                     <div class="staffui-account-info">
                         <span class="staffui-account-name">{{ $staffUser->full_name ?? 'Staff' }}</span>
                         <span class="staffui-account-role">{{ $staffUser->position ?? 'Staff' }}</span>
@@ -63,7 +78,7 @@
                 <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out?" data-confirm-title="Log out" data-confirm-ok="Log out">
                     @csrf
                     <button type="submit" class="staffui-logout">
-                        <span class="staffui-icon">↪</span>
+                        <span class="staffui-icon" aria-hidden="true">↪</span>
                         <span>Log out</span>
                     </button>
                 </form>
@@ -101,9 +116,26 @@
         (function () {
             var toggle = document.getElementById('staffuiToggle');
             var sidebar = document.getElementById('staffuiSidebar');
-            toggle.addEventListener('click', function () {
-                var open = sidebar.classList.toggle('is-open');
+            var backdrop = document.getElementById('staffuiBackdrop');
+            var closeBtn = document.getElementById('staffuiSidebarClose');
+
+            function setOpen(open) {
+                sidebar.classList.toggle('is-open', open);
+                if (backdrop) backdrop.classList.toggle('is-visible', open);
                 toggle.setAttribute('aria-expanded', String(open));
+                document.body.style.overflow = open ? 'hidden' : '';
+            }
+
+            toggle.addEventListener('click', function () {
+                setOpen(!sidebar.classList.contains('is-open'));
+            });
+            if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
+            if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); toggle.focus(); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                    setOpen(false);
+                    toggle.focus();
+                }
             });
         })();
     </script>

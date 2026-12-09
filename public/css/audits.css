@@ -350,6 +350,7 @@
     .staffui-sidebar,
     .staffui-topbar,
     .staffui-footer,
+    .staffui-alert,
     .audit-actions,
     .users-pagehead .audit-actions,
     .audit-filters,
@@ -358,6 +359,11 @@
     .staffui-pagehead button,
     #audit-update-form + div {
         display: none !important;
+    }
+
+    .staffui-main {
+        margin-left: 0 !important;
+        width: 100% !important;
     }
 
     body {

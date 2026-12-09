@@ -6,7 +6,9 @@
             <div>
                 <h1 class="users-title">Edit Staff</h1>
             </div>
-
+            <a href="{{ route('branch-manager.users.index') }}" class="users-btn users-btn-secondary">
+                Back to Staff
+            </a>
         </div>
 
         @if ($errors->any())
@@ -21,8 +23,8 @@
         @endif
 
         <div class="staff-form-card">
-            <div class="staff-id-label">
-                <span>Staff ID:</span>
+            <div class="users-staff-id">
+                <span>Staff ID</span>
                 <strong>{{ $staff->staff_id }}</strong>
             </div>
 
@@ -33,12 +35,12 @@
                 @csrf
                 @method('PUT')
 
-                <div class="staff-id-row">
+                <div class="staff-form-section">
                     <h2 class="staff-section-title">Personal Information</h2>
 
                     <div class="staff-name-grid">
                         <div class="staff-field">
-                            <label for="first_name">First Name </label>
+                            <label for="first_name">First Name <span>*</span></label>
                             <input
                                 type="text"
                                 id="first_name"

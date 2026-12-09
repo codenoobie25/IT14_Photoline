@@ -215,7 +215,7 @@
             margin: 24px 0 0;
             padding: 13px 18px;
             color: #ffffff;
-            background: #1f2937;
+            background: #1769e8;
             border: 0;
             border-radius: 7px;
             font-family: inherit;
@@ -228,7 +228,7 @@
         }
 
         .photoline-login-card button.photoline-login-button:hover {
-            background: #c62828;
+            background: #0b47b7;
         }
 
         .photoline-login-card button.photoline-login-button:focus-visible {
@@ -257,7 +257,7 @@
         }
 
         .photoline-login-footer span:last-child {
-            color: #9ca3af;
+            color: #52627a;
             font-size: 11px;
             line-height: 1.5;
         }
@@ -287,13 +287,6 @@
 
             .photoline-login-options {
                 gap: 10px;
-            }
-        }
-
-        /* Keep normal desktop login screens from scrolling */
-        @media (min-height: 650px) {
-            body:has(.photoline-login-page) {
-                overflow: hidden;
             }
         }
     </style>

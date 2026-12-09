@@ -10,55 +10,59 @@
         </div>
 
         @if (session('success'))<div class="users-alert users-alert-success">{{ session('success') }}</div>@endif
-        @if ($errors->any())<div class="users-alert" style="color:#b91c1c"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+        @if ($errors->any())<div class="users-alert users-alert-error"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
         <div class="users-card" style="padding:22px;margin-bottom:22px">
-            <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px">Add or update a material rule</h2>
+            <h2 class="staff-section-title" style="margin-bottom:14px">Add or update a material rule</h2>
             <form method="POST" action="{{ route('branch-manager.service-material-rules.store') }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end">
                 @csrf
-                <label>Service option
-                    <select name="service_key" required style="display:block;width:100%;margin-top:6px">
+                <div class="staff-field">
+                    <label for="service_key">Service option <span>*</span></label>
+                    <select id="service_key" name="service_key" required>
                         <option value="">Choose service option</option>
                         @foreach ($serviceKeys as $key => $label)
                             <option value="{{ $key }}" @selected(old('service_key') === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
-                </label>
-                <label>Raw material
-                    <select name="inventory_item_id" required style="display:block;width:100%;margin-top:6px">
+                </div>
+                <div class="staff-field">
+                    <label for="inventory_item_id">Raw material <span>*</span></label>
+                    <select id="inventory_item_id" name="inventory_item_id" required>
                         <option value="">Choose raw material</option>
                         @foreach ($items as $item)
                             <option value="{{ $item->id }}" @selected(old('inventory_item_id') == $item->id)>{{ $item->name }} ({{ $item->unit }})</option>
                         @endforeach
                     </select>
-                </label>
-                <label>Units used per service
-                    <input type="number" name="quantity_per_service" min="1" max="1000000" step="1" value="{{ old('quantity_per_service', 1) }}" required style="display:block;width:100%;margin-top:6px">
-                </label>
-                <label>Usage unit (optional)
-                    <input type="text" name="usage_unit" maxlength="30" value="{{ old('usage_unit') }}" placeholder="e.g. sheets" style="display:block;width:100%;margin-top:6px">
-                </label>
-                <button class="users-btn" type="submit">Save Rule</button>
+                </div>
+                <div class="staff-field">
+                    <label for="quantity_per_service">Units used per service <span>*</span></label>
+                    <input id="quantity_per_service" type="number" name="quantity_per_service" min="1" max="1000000" step="1" value="{{ old('quantity_per_service', 1) }}" required>
+                </div>
+                <div class="staff-field">
+                    <label for="usage_unit">Usage unit (optional)</label>
+                    <input id="usage_unit" type="text" name="usage_unit" maxlength="30" value="{{ old('usage_unit') }}" placeholder="e.g. sheets">
+                </div>
+                <button class="users-btn users-btn-primary" type="submit">Save Rule</button>
             </form>
         </div>
 
         <div class="users-card" style="overflow-x:auto">
             <table class="users-table">
-                <thead><tr><th>Service Option</th><th>Raw Material</th><th>Quantity per Service</th><th></th></tr></thead>
+                <thead><tr><th>Service Option</th><th>Raw Material</th><th>Quantity per Service</th><th>Action</th></tr></thead>
                 <tbody>
                     @forelse ($rules as $rule)
                         <tr>
                             <td>{{ str_replace('|', ' / ', $rule->service_name) }}</td>
                             <td>{{ $rule->item?->name ?? 'Missing inventory item' }}</td>
                             <td>{{ rtrim(rtrim(number_format((float) $rule->quantity_per_service, 4), '0'), '.') }} {{ $rule->usage_unit ?: $rule->item?->unit }}</td>
-                            <td><form method="POST" action="{{ route('branch-manager.service-material-rules.destroy', $rule) }}" data-confirm="Remove this material rule?" data-confirm-title="Remove rule" data-confirm-ok="Remove">@csrf @method('DELETE')<button class="users-btn users-btn-secondary" type="submit">Remove</button></form></td>
+                            <td><form method="POST" action="{{ route('branch-manager.service-material-rules.destroy', $rule) }}" data-confirm="Remove this material rule?" data-confirm-title="Remove rule" data-confirm-ok="Remove" data-confirm-danger="true">@csrf @method('DELETE')<button class="users-btn users-btn-secondary" type="submit">Remove</button></form></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4">No material rules configured yet.</td></tr>
+                        <tr><td colspan="4" class="users-empty">No material rules configured yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <p style="margin-top:14px;font-size:.9rem">Rules are applied when staff marks a transaction Completed. Pending transactions do not deduct stock. A service with no rule here still completes, but no raw material is deducted for it.</p>
+        <p style="margin-top:14px;font-size:.9rem;color:#52627a">Rules are applied when staff marks a transaction Completed. Pending transactions do not deduct stock. A service with no rule here still completes, but no raw material is deducted for it.</p>
     </div>
 </x-app-layout>

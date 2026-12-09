@@ -96,12 +96,12 @@
                 </div>
 
                 <div class="staffui-field">
-                    <label for="expiry_date">Expiry Date <span>(optional)</span></label>
+                    <label for="expiry_date">Expiry Date <span class="staffui-optional">(optional)</span></label>
                     <input id="expiry_date" type="date" name="expiry_date" value="{{ old('expiry_date', $item?->expiry_date?->format('Y-m-d')) }}">
                 </div>
 
                 <div class="staffui-field is-wide">
-                    <label for="reason">Reason {!! $type === 'edit' ? '' : '(optional)' !!}</label>
+                    <label for="reason">Reason @if ($type !== 'edit') <span class="staffui-optional">(optional)</span> @else <span>*</span> @endif</label>
                     <textarea
                         id="reason"
                         name="reason" {{ $type === 'edit' ? 'required' : '' }}
