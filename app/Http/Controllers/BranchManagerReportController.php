@@ -52,18 +52,30 @@ class BranchManagerReportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // lets Excel read the peso sign and accents correctly
 
-            fputcsv($out, ['Photoline Inventory & Transaction System']);
-            fputcsv($out, [$titles[$type]]);
-            fputcsv($out, ['Period', $period]);
-            fputcsv($out, ['Generated', now()->format('M d, Y h:i A')]);
-            fputcsv($out, ['Prepared by', auth()->user()->name ?? 'Branch Manager']);
+            $writeRow = static function (array $row) use ($out): void {
+                $safe = array_map(static function ($cell) {
+                    if (is_string($cell) && $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                        return "'" . $cell;
+                    }
+
+                    return $cell;
+                }, $row);
+
+                fputcsv($out, $safe);
+            };
+
+            $writeRow(['Photoline Inventory & Transaction System']);
+            $writeRow([$titles[$type]]);
+            $writeRow(['Period', $period]);
+            $writeRow(['Generated', now()->format('M d, Y h:i A')]);
+            $writeRow(['Prepared by', auth()->user()->name ?? 'Branch Manager']);
 
             foreach ($sections as [$heading, $headers, $rows]) {
                 fputcsv($out, []);
-                fputcsv($out, [$heading]);
-                fputcsv($out, $headers);
+                $writeRow([$heading]);
+                $writeRow($headers);
                 foreach ($rows as $row) {
-                    fputcsv($out, $row);
+                    $writeRow($row);
                 }
             }
 
