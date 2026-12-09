@@ -31,7 +31,9 @@
             <label>From <input type="date" name="date_from" value="{{ request('date_from') }}"></label>
             <label>To <input type="date" name="date_to" value="{{ request('date_to') }}"></label>
             <button class="users-btn users-btn-primary" type="submit">Filter</button>
-            <a class="transaction-manager-clear" href="{{ route('branch-manager.transactions.index') }}">Clear</a>
+            @if (request()->anyFilled(['search', 'status', 'date_from', 'date_to']))
+                <a class="users-btn users-btn-secondary" href="{{ route('branch-manager.transactions.index') }}">Clear</a>
+            @endif
         </form>
 
         <div class="users-card transaction-table-wrap">

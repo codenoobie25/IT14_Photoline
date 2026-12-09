@@ -62,17 +62,24 @@
                         <div class="invreq-actions">
                             <form
                                 action="{{ route('branch-manager.inventory-requests.approve', ['inventoryRequest' => $req->id]) }}"
-                                method="POST">
+                                method="POST"
+                                data-confirm="Approve this inventory request and apply the stock change?"
+                                data-confirm-title="Approve request"
+                                data-confirm-ok="Approve">
                                 @csrf
-                                <input type="text" name="remarks" placeholder="Remarks (optional)" maxlength="500">
+                                <input type="text" name="remarks" aria-label="Approval remarks" placeholder="Remarks (optional)" maxlength="500">
                                 <button type="submit" class="users-btn users-btn-approve">Approve</button>
                             </form>
 
                             <form
                                 action="{{ route('branch-manager.inventory-requests.decline', ['inventoryRequest' => $req->id]) }}"
-                                method="POST">
+                                method="POST"
+                                data-confirm="Decline this inventory request?"
+                                data-confirm-title="Decline request"
+                                data-confirm-ok="Decline"
+                                data-confirm-danger="true">
                                 @csrf
-                                <input type="text" name="remarks" placeholder="Reason for declining" maxlength="500" required>
+                                <input type="text" name="remarks" aria-label="Reason for declining" placeholder="Reason for declining" maxlength="500" required>
                                 <button type="submit" class="users-btn users-btn-decline">Decline</button>
                             </form>
                         </div>

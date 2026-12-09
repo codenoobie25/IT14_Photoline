@@ -1,25 +1,31 @@
 <?php
 
 namespace App\Providers;
-use Illuminate\Support\ServiceProvider;
+
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
-    * Register any application services.
-    */
+     * Register any application services.
+     */
     public function register(): void
     {
         //
     }
+
     /**
-    * Bootstrap any application services.
-    */
+     * Bootstrap any application services.
+     */
     public function boot(): void
     {
+        Paginator::defaultView('vendor.pagination.photoline');
+        Paginator::defaultSimpleView('vendor.pagination.photoline');
+
         if (env('APP_ENV') === 'production') {
             URL::forceScheme('https');
         }
     }
-} 
+}

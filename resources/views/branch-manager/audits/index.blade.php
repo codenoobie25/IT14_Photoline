@@ -55,12 +55,14 @@
                 Filter
             </button>
 
-            <a
-                class="audit-clear"
-                href="{{ route('branch-manager.audits.index') }}"
-            >
-                Clear
-            </a>
+            @if (request()->anyFilled(['date_from', 'date_to', 'product', 'auditor']))
+                <a
+                    class="users-btn users-btn-secondary"
+                    href="{{ route('branch-manager.audits.index') }}"
+                >
+                    Clear
+                </a>
+            @endif
         </form>
 
         <div class="users-card inv-table-wrap">

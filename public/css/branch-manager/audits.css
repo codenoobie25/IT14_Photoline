@@ -364,6 +364,9 @@
 ======================================== */
 
 @media print {
+    .photoline-sidebar,
+    .photoline-topbar,
+    .photoline-footer,
     .staffui-sidebar,
     .staffui-topbar,
     .staffui-footer,
@@ -375,6 +378,12 @@
     .staffui-pagehead button,
     #audit-update-form + div {
         display: none !important;
+    }
+
+    .photoline-main,
+    .staffui-main {
+        margin-left: 0 !important;
+        width: 100% !important;
     }
 
     body {

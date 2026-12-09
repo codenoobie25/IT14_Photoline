@@ -480,68 +480,52 @@
         padding: 13px 14px;
     }
 
-    /* EDIT STAFF FORM*/
     .users-staff-id {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 30px;
-        padding: 15px 18px;
-        border: 1px solid #e1e8f2;
-        border-radius: 8px;
-        background: #f8faff;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
     }
+}
 
-    .users-staff-id span {
-        color: #64748b;
-        font-size: 13px;
-        font-weight: 600;
-    }
+/* EDIT STAFF FORM */
+.users-staff-id {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+    padding: 14px 18px;
+    border: 1px solid #e1e8f2;
+    border-radius: 8px;
+    background: #f8faff;
+}
 
-    .users-staff-id strong {
-        color: #215ecb;
-        font-size: 14px;
-    }
+.users-staff-id span {
+    color: #52627a;
+    font-size: 13px;
+    font-weight: 600;
+}
 
-    .staff-form-section + .staff-form-divider {
-        margin-top: 28px;
-    }
+.users-staff-id strong {
+    color: #215ecb;
+    font-size: 14px;
+}
 
-    .staff-form-divider + .staff-form-section {
-        margin-top: 28px;
-    }
+.staff-form-section + .staff-form-divider {
+    margin-top: 28px;
+}
 
-    @media (max-width: 650px) {
-        .users-staff-id {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 6px;
-        }
-    }
+.staff-form-divider + .staff-form-section {
+    margin-top: 28px;
+}
 
-    .staff-id-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: fit-content;
-        margin: 0 0 28px auto;
-        padding: 8px 12px;
-        border-radius: 6px;
-        background: #f8faff;
-        border: 1px solid #e1e8f2;
-        box-sizing: border-box;
-    }
+.users-btn:focus-visible,
+.users-link:focus-visible {
+    outline: 2px solid #1769e8;
+    outline-offset: 2px;
+}
 
-    .staff-id-row span {
-        color: #64748b;
-        font-size: 12px;
-    }
-
-    .staff-id-row strong {
-        color: #215ecb;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
+/* Remove double padding inside .photoline-page-content */
+.photoline-page-content .users-container {
+    padding: 0;
 }

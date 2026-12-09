@@ -12,7 +12,7 @@
         <div class="staffui-alert staffui-alert-success">{{ session('success') }}</div>
     @endif
     @if (session('error'))
-        <div class="staffui-alert">{{ session('error') }}</div>
+        <div class="staffui-alert staffui-alert-error">{{ session('error') }}</div>
     @endif
 
     <div class="audit-summary-grid">
@@ -35,8 +35,10 @@
                 <option value="finalized" @selected(request('status') === 'finalized')>Finalized</option>
             </select>
         </label>
-        <button class="staffui-btn staffui-btn-outline" type="submit">Filter</button>
-        <a class="audit-clear staffui-btn" href="{{ route('staff.audits') }}">Clear</a>
+        <button class="staffui-btn" type="submit">Filter</button>
+        @if (request()->anyFilled(['date_from', 'date_to', 'product', 'auditor']) || (request()->filled('status') && request('status') !== 'all'))
+            <a class="staffui-btn staffui-btn-outline" href="{{ route('staff.audits') }}">Clear</a>
+        @endif
     </form>
 
     <div class="staffui-tablecard" style="overflow-x:auto">

@@ -224,7 +224,7 @@
         .note {
             margin: 18px 0 0;
             text-align: center;
-            color: #8a93a3;
+            color: #52627a;
             font-size: 12px;
         }
 
@@ -252,10 +252,6 @@
 
             .action-panel {
                 padding: 48px 28px 60px;
-            }
-
-            .mini-logo {
-                display: block;
             }
         }
 

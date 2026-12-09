@@ -23,21 +23,24 @@
         <form method="GET" class="inv-toolbar">
             {{-- keep the same side of the switch when searching/filtering --}}
             <input type="hidden" name="item_type" value="{{ $itemType }}">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or code">
+            <input type="text" name="search" aria-label="Search inventory by name or code" value="{{ request('search') }}" placeholder="Search by name or code">
 
-            <select name="category" onchange="this.form.submit()">
+            <select name="category" aria-label="Filter by category" onchange="this.form.submit()">
                 <option value="">All categories</option>
                 @foreach (\App\Models\InventoryItem::CATEGORIES[$itemType] as $cat)
                     <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                 @endforeach
             </select>
 
-            <select name="stock" onchange="this.form.submit()">
+            <select name="stock" aria-label="Filter by stock level" onchange="this.form.submit()">
                 <option value="">All stock levels</option>
                 <option value="low" {{ request('stock') === 'low' ? 'selected' : '' }}>Low / out of stock</option>
             </select>
 
-            <button type="submit" class="users-btn users-btn-secondary">Search</button>
+            <button type="submit" class="users-btn users-btn-primary">Search</button>
+            @if (request()->anyFilled(['search', 'category', 'stock']))
+                <a href="{{ route('branch-manager.inventory.index', ['item_type' => $itemType]) }}" class="users-btn users-btn-secondary">Clear</a>
+            @endif
         </form>
 
         <div class="users-card inv-table-wrap">
