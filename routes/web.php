@@ -68,14 +68,6 @@ Route::middleware(['auth:web', EnsureBranchManager::class])
         // Inventory overview (stock changes are handled through approved requests)
         Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
 
-        // Raw-material usage rules for services
-        Route::get('/service-material-rules', [ServiceMaterialRuleController::class, 'index'])
-            ->name('service-material-rules.index');
-        Route::post('/service-material-rules', [ServiceMaterialRuleController::class, 'store'])
-            ->name('service-material-rules.store');
-        Route::delete('/service-material-rules/{serviceMaterialRule}', [ServiceMaterialRuleController::class, 'destroy'])
-            ->name('service-material-rules.destroy');
-
         // Inventory audits
         Route::get('/audits', [InventoryAuditController::class, 'managerIndex'])->name('audits.index');
         Route::get('/audits/{audit}', [InventoryAuditController::class, 'managerShow'])->name('audits.show');
@@ -124,14 +116,6 @@ Route::middleware('auth:staff')
         Route::get('/inventory/requests', [StaffInventoryRequestController::class, 'index'])->name('inventory.requests');
         Route::get('/inventory/requests/create', [StaffInventoryRequestController::class, 'create'])->name('inventory.requests.create');
         Route::post('/inventory/requests', [StaffInventoryRequestController::class, 'store'])->name('inventory.requests.store');
-
-        // Inventory batches and service-material rules used by the staff inventory screen
-        Route::get('/inventory-batches', [InventoryBatchController::class, 'index'])->name('inventory-batches.index');
-        Route::post('/inventory-batches', [InventoryBatchController::class, 'storeBatch'])->name('inventory-batches.store');
-        Route::post('/inventory-batches/rules', [InventoryBatchController::class, 'storeRule'])
-            ->name('inventory-batches.rules.store');
-        Route::delete('/inventory-batches/rules/{rule}', [InventoryBatchController::class, 'destroyRule'])
-            ->name('inventory-batches.rules.destroy');
 
         // Inventory audits
         Route::get('/audits', [InventoryAuditController::class, 'staffIndex'])->name('audits');
