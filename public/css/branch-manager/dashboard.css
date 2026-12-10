@@ -3,3 +3,12 @@
 
 /* Dashboard-only navigation to the full listing pages. */
 .bmdash-panel-footer{display:flex;justify-content:flex-end;padding:12px 18px;border-top:1px solid #edf0f5;background:#fcfdff}.bmdash-view-all{display:inline-flex;align-items:center;gap:7px;color:#1769e8;font-size:12px;font-weight:750;text-decoration:none}.bmdash-view-all:hover{text-decoration:underline}.bmdash-view-all:focus-visible{outline:2px solid #1769e8;outline-offset:3px;border-radius:3px}
+
+/* Live clock & collapsible KPI cards */
+.bmdash-time{color:#1769e8;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.bmdash-stat[hidden]{display:none!important}
+.bmdash-expand-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid #d5dfee;border-radius:8px;background:#fff;color:#1769e8;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.bmdash-expand-btn:hover{background:#eef4ff;border-color:#93c5fd}
+.bmdash-expand-btn:focus-visible{outline:2px solid #1769e8;outline-offset:2px}
+.bmdash-expand-icon{display:inline-block;transition:transform .2s ease}
+.bmdash-expand-btn[aria-expanded="true"] .bmdash-expand-icon{transform:rotate(180deg)}

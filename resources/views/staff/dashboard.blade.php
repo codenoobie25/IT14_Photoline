@@ -9,7 +9,11 @@
     <section class="sdash-page">
         <header class="sdash-heading">
             <div><p class="sdash-eyebrow">STAFF PORTAL / OVERVIEW</p><h1>Welcome, {{ $staff->first_name }}!</h1></div>
-            <div class="sdash-date"><span>Today</span><strong>{{ now()->format('D, M j, Y') }}</strong></div>
+            <div class="sdash-date" aria-live="off">
+                <span>Today</span>
+                <strong id="sdashDate">{{ now()->format('D, M j, Y') }}</strong>
+                <span class="sdash-time" id="sdashClock">{{ now()->format('g:i:s A') }}</span>
+            </div>
         </header>
 
         <section class="sdash-section" aria-labelledby="sdash-summary-title">
@@ -49,4 +53,21 @@
             </section>
         </div>
     </section>
+
+    <script>
+        (function () {
+            var dateEl = document.getElementById('sdashDate');
+            var clockEl = document.getElementById('sdashClock');
+            var dateFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            var timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+
+            function updateClock() {
+                var now = new Date();
+                if (dateEl) dateEl.textContent = dateFmt.format(now);
+                if (clockEl) clockEl.textContent = timeFmt.format(now);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        })();
+    </script>
 </x-staff-layout>
