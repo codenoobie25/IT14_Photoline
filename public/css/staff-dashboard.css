@@ -3,3 +3,4 @@
 
 /* Dashboard-only navigation to the full listing pages. */
 .sdash-panel-footer{display:flex;justify-content:flex-end;padding:12px 18px;border-top:1px solid #edf0f5;background:#fcfdff}.sdash-view-all{display:inline-flex;align-items:center;gap:7px;color:#1769e8;font-size:12px;font-weight:750;text-decoration:none}.sdash-view-all:hover{text-decoration:underline}.sdash-view-all:focus-visible{outline:2px solid #1769e8;outline-offset:3px;border-radius:3px}
+.sdash-time{color:#1769e8;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}

@@ -12,19 +12,33 @@
                 <p class="bmdash-eyebrow">BRANCH MANAGER / OVERVIEW</p>
                 <h1>Dashboard</h1>
             </div>
-            <div class="bmdash-date"><span>Today</span><strong>{{ now()->format('D, M j, Y') }}</strong></div>
+            <div class="bmdash-date" aria-live="off">
+                <span>Today</span>
+                <strong id="bmdashDate">{{ now()->format('D, M j, Y') }}</strong>
+                <span class="bmdash-time" id="bmdashClock">{{ now()->format('g:i:s A') }}</span>
+            </div>
         </header>
 
         <section class="bmdash-section" aria-labelledby="bmdash-summary-title">
-            <div class="bmdash-section-heading"><div><h2 id="bmdash-summary-title">At a glance</h2></div></div>
-            <div class="bmdash-stats">
+            <div class="bmdash-section-heading">
+                <div><h2 id="bmdash-summary-title">At a glance</h2></div>
+                <button type="button"
+                        class="bmdash-expand-btn"
+                        id="bmdashToggleStats"
+                        aria-expanded="false"
+                        aria-controls="bmdashStatsGrid">
+                    <span id="bmdashToggleLabel">Show 2 more</span>
+                    <span class="bmdash-expand-icon" aria-hidden="true">▾</span>
+                </button>
+            </div>
+            <div class="bmdash-stats" id="bmdashStatsGrid">
                 <article class="bmdash-stat"><span class="bmdash-stat-label">Sales today</span><strong>{{ $money($sales['today']['billed']) }}</strong><span class="bmdash-stat-foot">{{ $sales['today']['count'] }} completed transaction(s)</span></article>
                 <article class="bmdash-stat"><span class="bmdash-stat-label">Sales this month</span><strong>{{ $money($sales['month']['billed']) }}</strong><span class="bmdash-stat-foot">{{ $sales['month']['count'] }} completed transaction(s)</span></article>
                 <article class="bmdash-stat"><span class="bmdash-stat-label">Collected this month</span><strong>{{ $money($sales['month']['collected']) }}</strong><span class="bmdash-stat-foot">Payments received</span></article>
                 <article class="bmdash-stat bmdash-stat-attention"><span class="bmdash-stat-label">Low / out of stock</span><strong>{{ $summary['low_stock'] }}</strong><span class="bmdash-stat-foot">Items needing stock review</span></article>
                 <article class="bmdash-stat"><span class="bmdash-stat-label">Pending requests</span><strong>{{ $summary['pending_requests'] }}</strong><span class="bmdash-stat-foot">Awaiting manager action</span></article>
-                <article class="bmdash-stat"><span class="bmdash-stat-label">Draft audits</span><strong>{{ $summary['draft_audits'] }}</strong><span class="bmdash-stat-foot">Not yet finalized</span></article>
-                <article class="bmdash-stat"><span class="bmdash-stat-label">Staff accounts</span><strong>{{ $summary['staff'] }}</strong><span class="bmdash-stat-foot">Registered staff profiles</span></article>
+                <article class="bmdash-stat bmdash-stat-extra" hidden><span class="bmdash-stat-label">Draft audits</span><strong>{{ $summary['draft_audits'] }}</strong><span class="bmdash-stat-foot">Not yet finalized</span></article>
+                <article class="bmdash-stat bmdash-stat-extra" hidden><span class="bmdash-stat-label">Staff accounts</span><strong>{{ $summary['staff'] }}</strong><span class="bmdash-stat-foot">Registered staff profiles</span></article>
             </div>
         </section>
 
@@ -68,4 +82,37 @@
             </section>
         </div>
     </section>
+
+    <script>
+        (function () {
+            var dateEl = document.getElementById('bmdashDate');
+            var clockEl = document.getElementById('bmdashClock');
+            var dateFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            var timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+
+            function updateClock() {
+                var now = new Date();
+                if (dateEl) dateEl.textContent = dateFmt.format(now);
+                if (clockEl) clockEl.textContent = timeFmt.format(now);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            var toggleBtn = document.getElementById('bmdashToggleStats');
+            var toggleLabel = document.getElementById('bmdashToggleLabel');
+            var extraCards = document.querySelectorAll('#bmdashStatsGrid .bmdash-stat-extra');
+
+            if (toggleBtn && extraCards.length) {
+                toggleBtn.addEventListener('click', function () {
+                    var expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+                    var next = !expanded;
+                    toggleBtn.setAttribute('aria-expanded', String(next));
+                    if (toggleLabel) toggleLabel.textContent = next ? 'Show less' : 'Show 2 more';
+                    extraCards.forEach(function (card) {
+                        card.hidden = !next;
+                    });
+                });
+            }
+        })();
+    </script>
 </x-app-layout>
