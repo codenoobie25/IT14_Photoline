@@ -51,13 +51,6 @@
                     <span>Inventory</span>
                 </a>
 
-                <a href="{{ route('staff.inventory-batches.index') }}"
-                   class="staffui-link {{ request()->routeIs('staff.inventory-batches.*') ? 'is-active' : '' }}"
-                   @if (request()->routeIs('staff.inventory-batches.*')) aria-current="page" @endif>
-                    <span class="staffui-icon" aria-hidden="true">◫</span>
-                    <span>Stock Batches</span>
-                </a>
-
                 <a href="{{ route('staff.audits') }}"
                    class="staffui-link {{ request()->routeIs('staff.audits*') ? 'is-active' : '' }}"
                    @if (request()->routeIs('staff.audits*')) aria-current="page" @endif>

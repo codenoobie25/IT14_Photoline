@@ -78,13 +78,6 @@
                     @endif
                 </a>
 
-                <a href="{{ route('branch-manager.service-material-rules.index') }}"
-                   class="photoline-nav-link {{ request()->routeIs('branch-manager.service-material-rules.*') ? 'active' : '' }}"
-                   @if (request()->routeIs('branch-manager.service-material-rules.*')) aria-current="page" @endif>
-                    <span class="photoline-nav-icon" aria-hidden="true">⚙</span>
-                    <span>Material Rules</span>
-                </a>
-
                 @php($pendingInventoryRequests = \App\Models\InventoryRequest::where('status', 'pending')->count())
                 <a href="{{ route('branch-manager.inventory-requests.index') }}"
                    class="photoline-nav-link {{ request()->routeIs('branch-manager.inventory-requests.*') ? 'active' : '' }}"
