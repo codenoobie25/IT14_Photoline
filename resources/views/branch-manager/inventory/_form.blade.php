@@ -1,4 +1,4 @@
-@php($item = $item ?? null)
+@php $item = $item ?? null; @endphp
 
 <div class="staff-form-section">
     <h2 class="staff-section-title">Item Details</h2>
