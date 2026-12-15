@@ -4,7 +4,7 @@
 @endphp
 
 <x-app-layout>
-    <link rel="stylesheet" href="{{ asset('css/branch-manager/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/branch-manager/dashboard.css') }}?v={{ filemtime(public_path('css/branch-manager/dashboard.css')) }}">
 
     <section class="bmdash-page">
         <header class="bmdash-heading">

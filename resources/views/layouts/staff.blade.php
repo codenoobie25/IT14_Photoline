@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('css/staff-layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/staff-layout.css') }}?v={{ filemtime(public_path('css/staff-layout.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/photoline-confirm.css') }}">
 </head>
 <body class="staffui-body">

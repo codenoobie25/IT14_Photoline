@@ -4,7 +4,7 @@
 @endphp
 
 <x-staff-layout title="Dashboard">
-    <link rel="stylesheet" href="{{ asset('css/staff-dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/staff-dashboard.css') }}?v={{ filemtime(public_path('css/staff-dashboard.css')) }}">
 
     <section class="sdash-page">
         <header class="sdash-heading">
@@ -17,23 +17,13 @@
         </header>
 
         <section class="sdash-section" aria-labelledby="sdash-summary-title">
-            <div class="sdash-section-heading">
-                <div><h2 id="sdash-summary-title">Your workload</h2></div>
-                <button type="button"
-                        class="sdash-expand-btn"
-                        id="sdashToggleStats"
-                        aria-expanded="false"
-                        aria-controls="sdashStatsGrid">
-                    <span id="sdashToggleLabel">Show 2 more</span>
-                    <span class="sdash-expand-icon" aria-hidden="true">▾</span>
-                </button>
-            </div>
-            <div class="sdash-stats" id="sdashStatsGrid">
+            <div class="sdash-section-heading"><div><h2 id="sdash-summary-title">Your workload</h2></div></div>
+            <div class="sdash-stats">
                 <article class="sdash-stat"><span class="sdash-stat-label">Pending transactions</span><strong>{{ $summary['pending_transactions'] }}</strong><span class="sdash-stat-foot">Orders awaiting completion</span></article>
                 <article class="sdash-stat sdash-stat-attention"><span class="sdash-stat-label">Outstanding balance</span><strong>{{ $money($summary['balance_owed']) }}</strong><span class="sdash-stat-foot">Across your pending transactions</span></article>
                 <article class="sdash-stat"><span class="sdash-stat-label">Completed today</span><strong>{{ $summary['completed_today'] }}</strong><span class="sdash-stat-foot">Transactions marked completed</span></article>
-                <article class="sdash-stat sdash-stat-extra" hidden><span class="sdash-stat-label">Draft audits</span><strong>{{ $summary['draft_audits'] }}</strong><span class="sdash-stat-foot">Audits not yet finalized</span></article>
-                <article class="sdash-stat sdash-stat-extra" hidden><span class="sdash-stat-label">Pending requests</span><strong>{{ $summary['pending_requests'] }}</strong><span class="sdash-stat-foot">Awaiting manager review</span></article>
+                <article class="sdash-stat"><span class="sdash-stat-label">Draft audits</span><strong>{{ $summary['draft_audits'] }}</strong><span class="sdash-stat-foot">Audits not yet finalized</span></article>
+                <article class="sdash-stat"><span class="sdash-stat-label">Pending requests</span><strong>{{ $summary['pending_requests'] }}</strong><span class="sdash-stat-foot">Awaiting manager review</span></article>
             </div>
         </section>
 
@@ -87,22 +77,6 @@
             }
             updateClock();
             setInterval(updateClock, 1000);
-
-            var toggleBtn = document.getElementById('sdashToggleStats');
-            var toggleLabel = document.getElementById('sdashToggleLabel');
-            var extraCards = document.querySelectorAll('#sdashStatsGrid .sdash-stat-extra');
-
-            if (toggleBtn && extraCards.length) {
-                toggleBtn.addEventListener('click', function () {
-                    var expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-                    var next = !expanded;
-                    toggleBtn.setAttribute('aria-expanded', String(next));
-                    if (toggleLabel) toggleLabel.textContent = next ? 'Show less' : 'Show 2 more';
-                    extraCards.forEach(function (card) {
-                        card.hidden = !next;
-                    });
-                });
-            }
         })();
     </script>
 </x-staff-layout>
