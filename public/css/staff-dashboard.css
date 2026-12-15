@@ -5,12 +5,6 @@
 .sdash-panel-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 18px;border-top:1px solid #edf0f5;background:#fcfdff}.sdash-view-all{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:#1769e8;font-size:12px;font-weight:750;text-decoration:none}.sdash-view-all:hover{text-decoration:underline}.sdash-view-all:focus-visible{outline:2px solid #1769e8;outline-offset:3px;border-radius:3px}
 .sdash-time{color:#1769e8;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .sdash-stat strong,.sdash-stat-foot{width:100%;text-align:right}
-.sdash-stat[hidden]{display:none!important}
-.sdash-expand-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid #d5dfee;border-radius:8px;background:#fff;color:#1769e8;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease}
-.sdash-expand-btn:hover{background:#eef4ff;border-color:#93c5fd}
-.sdash-expand-btn:focus-visible{outline:2px solid #1769e8;outline-offset:2px}
-.sdash-expand-icon{display:inline-block;transition:transform .2s ease}
-.sdash-expand-btn[aria-expanded="true"] .sdash-expand-icon{transform:rotate(180deg)}
 .sdash-panel-pager .pl-pagination{margin-top:0;gap:6px}
 .sdash-panel-pager .pl-pagination-info{display:none}
 .sdash-panel-pager .pl-page-link{min-width:28px;height:28px;padding:0 8px;font-size:12px}
