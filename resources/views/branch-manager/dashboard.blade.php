@@ -50,8 +50,10 @@
                         <tr><td class="bmdash-primary-cell">{{ $item->name }}</td><td>{{ number_format($item->quantity) }} {{ $item->unit }}</td><td><div class="bmdash-flags">@foreach ($item->flags as $flag)<span class="bmdash-flag {{ in_array($flag, ['Out of stock', 'Expired'], true) ? 'is-critical' : 'is-warning' }}">{{ $flag }}</span>@endforeach</div></td></tr>
                     @empty<tr><td colspan="3" class="bmdash-empty">All clear — no stock alerts.</td></tr>@endforelse
                 </tbody></table></div>
-                @if ($stockAlertTotal > $stockAlerts->count())<p class="bmdash-panel-note">Showing {{ $stockAlerts->count() }} of {{ $stockAlertTotal }} alerts.</p>@endif
-                <div class="bmdash-panel-footer"><a class="bmdash-view-all" href="{{ route('branch-manager.inventory.index') }}">View All Inventory <span aria-hidden="true">→</span></a></div>
+                <div class="bmdash-panel-footer">
+                    <div class="bmdash-panel-pager">{{ $stockAlerts->links() }}</div>
+                    <a class="bmdash-view-all" href="{{ route('branch-manager.inventory.index') }}">View All Inventory <span aria-hidden="true">→</span></a>
+                </div>
             </section>
 
             <section class="bmdash-panel">
@@ -60,7 +62,10 @@
                     @forelse ($recentRequests as $request)<tr><td class="bmdash-primary-cell">{{ $request->item_name }}</td><td>{{ $request->type_label }}</td><td>{{ $request->staff?->full_name ?? '—' }}</td><td><span class="bmdash-status status-{{ strtolower($request->status) }}">{{ ucfirst($request->status) }}</span></td></tr>
                     @empty<tr><td colspan="4" class="bmdash-empty">No inventory requests yet.</td></tr>@endforelse
                 </tbody></table></div>
-                <div class="bmdash-panel-footer"><a class="bmdash-view-all" href="{{ route('branch-manager.inventory-requests.index') }}">View All Requests <span aria-hidden="true">→</span></a></div>
+                <div class="bmdash-panel-footer">
+                    <div class="bmdash-panel-pager">{{ $recentRequests->links() }}</div>
+                    <a class="bmdash-view-all" href="{{ route('branch-manager.inventory-requests.index') }}">View All Requests <span aria-hidden="true">→</span></a>
+                </div>
             </section>
 
             <section class="bmdash-panel">
@@ -69,7 +74,10 @@
                     @forelse ($recentTransactions as $transaction)<tr><td class="bmdash-primary-cell">{{ $transaction->control_number }}</td><td>{{ $transaction->customer_name }}</td><td>{{ $day($transaction->transaction_date) }}</td><td class="is-number">{{ $money($transaction->total_amount) }}</td><td><span class="bmdash-status status-{{ strtolower($transaction->status) }}">{{ $transaction->status }}</span></td></tr>
                     @empty<tr><td colspan="5" class="bmdash-empty">No transactions recorded yet.</td></tr>@endforelse
                 </tbody></table></div>
-                <div class="bmdash-panel-footer"><a class="bmdash-view-all" href="{{ route('branch-manager.transactions.index') }}">View All Transactions <span aria-hidden="true">→</span></a></div>
+                <div class="bmdash-panel-footer">
+                    <div class="bmdash-panel-pager">{{ $recentTransactions->links() }}</div>
+                    <a class="bmdash-view-all" href="{{ route('branch-manager.transactions.index') }}">View All Transactions <span aria-hidden="true">→</span></a>
+                </div>
             </section>
 
             <section class="bmdash-panel">
@@ -78,7 +86,10 @@
                     @forelse ($recentAudits as $audit)<tr><td class="bmdash-primary-cell">{{ $audit->audit_number }}</td><td>{{ $audit->auditor_name }}</td><td>{{ $day($audit->audit_date) }}</td><td><span class="bmdash-status {{ $audit->isFinalized() ? 'status-completed' : 'status-pending' }}">{{ $audit->isFinalized() ? 'Finalized' : 'Draft' }}</span></td></tr>
                     @empty<tr><td colspan="4" class="bmdash-empty">No audits recorded yet.</td></tr>@endforelse
                 </tbody></table></div>
-                <div class="bmdash-panel-footer"><a class="bmdash-view-all" href="{{ route('branch-manager.audits.index') }}">View All Audits <span aria-hidden="true">→</span></a></div>
+                <div class="bmdash-panel-footer">
+                    <div class="bmdash-panel-pager">{{ $recentAudits->links() }}</div>
+                    <a class="bmdash-view-all" href="{{ route('branch-manager.audits.index') }}">View All Audits <span aria-hidden="true">→</span></a>
+                </div>
             </section>
         </div>
     </section>

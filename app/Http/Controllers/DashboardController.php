@@ -7,15 +7,17 @@ use App\Models\InventoryAudit;
 use App\Models\InventoryItem;
 use App\Models\InventoryRequest;
 use App\Models\Staff;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 // The two dashboards. They only READ data, nothing here changes any record.
 class DashboardController extends Controller
 {
-    // How many lines each "recent" list shows
+    // How many lines each dashboard table shows per page
     private const RECENT = 5;
 
     // ---------- Branch manager ----------
-    public function manager()
+    public function manager(Request $request)
     {
         // Completed sales this month (completed = fully paid and stock already deducted).
         // "Today" is picked out of the same list, so we only ask the database once.
@@ -30,8 +32,16 @@ class DashboardController extends Controller
             'month' => $this->salesTotals($monthSales),
         ];
 
-        // Items that need attention, most urgent first. Only the first few are shown.
-        $stockAlerts = $this->stockAlerts();
+        // Items that need attention, most urgent first, paginated independently.
+        $allAlerts = $this->stockAlerts();
+        $alertsPage = max(1, (int) $request->query('alerts_page', 1));
+        $stockAlerts = (new LengthAwarePaginator(
+            $allAlerts->forPage($alertsPage, self::RECENT)->values(),
+            $allAlerts->count(),
+            self::RECENT,
+            $alertsPage,
+            ['path' => $request->url(), 'pageName' => 'alerts_page']
+        ))->withQueryString();
 
         $summary = [
             'low_stock' => array_sum(InventoryItem::lowStockCounts()), // low + out of stock
@@ -42,20 +52,24 @@ class DashboardController extends Controller
 
         $recentTransactions = CustomerTransaction::with(['details', 'payments'])
             ->latest('transaction_date')->latest('id')
-            ->take(self::RECENT)->get();
+            ->paginate(self::RECENT, ['*'], 'transactions_page')
+            ->withQueryString();
 
         $recentRequests = InventoryRequest::with('staff')
             ->latest()
-            ->take(self::RECENT)->get();
+            ->paginate(self::RECENT, ['*'], 'requests_page')
+            ->withQueryString();
 
-        $recentAudits = InventoryAudit::where('status', 'finalized')->latest('audit_date')->latest('id')
-            ->take(self::RECENT)->get();
+        $recentAudits = InventoryAudit::where('status', 'finalized')
+            ->latest('audit_date')->latest('id')
+            ->paginate(self::RECENT, ['*'], 'audits_page')
+            ->withQueryString();
 
         return view('branch-manager.dashboard', [
             'sales' => $sales,
             'summary' => $summary,
-            'stockAlertTotal' => $stockAlerts->count(),
-            'stockAlerts' => $stockAlerts->take(self::RECENT),
+            'stockAlertTotal' => $allAlerts->count(),
+            'stockAlerts' => $stockAlerts,
             'recentTransactions' => $recentTransactions,
             'recentRequests' => $recentRequests,
             'recentAudits' => $recentAudits,
@@ -63,7 +77,7 @@ class DashboardController extends Controller
     }
 
     // ---------- Staff (only the logged-in staff member's own records) ----------
-    public function staff()
+    public function staff(Request $request)
     {
         $staff = auth('staff')->user();
 
@@ -86,15 +100,18 @@ class DashboardController extends Controller
         $recentTransactions = CustomerTransaction::with(['details', 'payments'])
             ->where('staff_id', $staff->id)
             ->latest('transaction_date')->latest('id')
-            ->take(self::RECENT)->get();
+            ->paginate(self::RECENT, ['*'], 'transactions_page')
+            ->withQueryString();
 
         $recentRequests = $staff->inventoryRequests()
             ->latest()
-            ->take(self::RECENT)->get();
+            ->paginate(self::RECENT, ['*'], 'requests_page')
+            ->withQueryString();
 
         $recentAudits = InventoryAudit::where('staff_id', $staff->id)
             ->latest('audit_date')->latest('id')
-            ->take(self::RECENT)->get();
+            ->paginate(self::RECENT, ['*'], 'audits_page')
+            ->withQueryString();
 
         return view('staff.dashboard', compact('staff', 'summary', 'recentTransactions', 'recentRequests', 'recentAudits'));
     }

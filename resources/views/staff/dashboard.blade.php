@@ -17,13 +17,23 @@
         </header>
 
         <section class="sdash-section" aria-labelledby="sdash-summary-title">
-            <div class="sdash-section-heading"><div><h2 id="sdash-summary-title">Your workload</h2></div></div>
-            <div class="sdash-stats">
+            <div class="sdash-section-heading">
+                <div><h2 id="sdash-summary-title">Your workload</h2></div>
+                <button type="button"
+                        class="sdash-expand-btn"
+                        id="sdashToggleStats"
+                        aria-expanded="false"
+                        aria-controls="sdashStatsGrid">
+                    <span id="sdashToggleLabel">Show 2 more</span>
+                    <span class="sdash-expand-icon" aria-hidden="true">▾</span>
+                </button>
+            </div>
+            <div class="sdash-stats" id="sdashStatsGrid">
                 <article class="sdash-stat"><span class="sdash-stat-label">Pending transactions</span><strong>{{ $summary['pending_transactions'] }}</strong><span class="sdash-stat-foot">Orders awaiting completion</span></article>
                 <article class="sdash-stat sdash-stat-attention"><span class="sdash-stat-label">Outstanding balance</span><strong>{{ $money($summary['balance_owed']) }}</strong><span class="sdash-stat-foot">Across your pending transactions</span></article>
                 <article class="sdash-stat"><span class="sdash-stat-label">Completed today</span><strong>{{ $summary['completed_today'] }}</strong><span class="sdash-stat-foot">Transactions marked completed</span></article>
-                <article class="sdash-stat"><span class="sdash-stat-label">Draft audits</span><strong>{{ $summary['draft_audits'] }}</strong><span class="sdash-stat-foot">Audits not yet finalized</span></article>
-                <article class="sdash-stat"><span class="sdash-stat-label">Pending requests</span><strong>{{ $summary['pending_requests'] }}</strong><span class="sdash-stat-foot">Awaiting manager review</span></article>
+                <article class="sdash-stat sdash-stat-extra" hidden><span class="sdash-stat-label">Draft audits</span><strong>{{ $summary['draft_audits'] }}</strong><span class="sdash-stat-foot">Audits not yet finalized</span></article>
+                <article class="sdash-stat sdash-stat-extra" hidden><span class="sdash-stat-label">Pending requests</span><strong>{{ $summary['pending_requests'] }}</strong><span class="sdash-stat-foot">Awaiting manager review</span></article>
             </div>
         </section>
 
@@ -33,7 +43,10 @@
                     @forelse ($recentTransactions as $transaction)<tr><td class="sdash-primary-cell">{{ $transaction->control_number }}</td><td>{{ $transaction->customer_name }}</td><td class="is-number">{{ $transaction->status === 'Voided' ? '—' : $money($transaction->balance) }}</td><td><span class="sdash-status status-{{ strtolower($transaction->status) }}">{{ $transaction->status }}</span></td></tr>
                     @empty<tr><td colspan="4" class="sdash-empty">No transactions recorded yet.</td></tr>@endforelse
                 </tbody></table></div>
-                <div class="sdash-panel-footer"><a class="sdash-view-all" href="{{ route('staff.transactions') }}">View All Transactions <span aria-hidden="true">→</span></a></div>
+                <div class="sdash-panel-footer">
+                    <div class="sdash-panel-pager">{{ $recentTransactions->links() }}</div>
+                    <a class="sdash-view-all" href="{{ route('staff.transactions') }}">View All Transactions <span aria-hidden="true">→</span></a>
+                </div>
             </section>
 
             <section class="sdash-panel"><div class="sdash-panel-heading"><div><h2>My recent inventory requests</h2></div></div>
@@ -41,7 +54,10 @@
                     @forelse ($recentRequests as $request)<tr><td class="sdash-primary-cell">{{ $request->item_name }}</td><td>{{ $request->type_label }}</td><td>{{ $day($request->created_at) }}</td><td><span class="sdash-status status-{{ strtolower($request->status) }}">{{ ucfirst($request->status) }}</span></td></tr>
                     @empty<tr><td colspan="4" class="sdash-empty">No inventory requests yet.</td></tr>@endforelse
                 </tbody></table></div>
-                <div class="sdash-panel-footer"><a class="sdash-view-all" href="{{ route('staff.inventory.requests') }}">View All Requests <span aria-hidden="true">→</span></a></div>
+                <div class="sdash-panel-footer">
+                    <div class="sdash-panel-pager">{{ $recentRequests->links() }}</div>
+                    <a class="sdash-view-all" href="{{ route('staff.inventory.requests') }}">View All Requests <span aria-hidden="true">→</span></a>
+                </div>
             </section>
 
             <section class="sdash-panel"><div class="sdash-panel-heading"><div><h2>My recent audits</h2></div></div>
@@ -49,7 +65,10 @@
                     @forelse ($recentAudits as $audit)<tr><td class="sdash-primary-cell">{{ $audit->audit_number }}</td><td>{{ $day($audit->audit_date) }}</td><td><span class="sdash-status {{ $audit->isFinalized() ? 'status-completed' : 'status-pending' }}">{{ $audit->isFinalized() ? 'Finalized' : 'Draft' }}</span></td></tr>
                     @empty<tr><td colspan="3" class="sdash-empty">No audits recorded yet.</td></tr>@endforelse
                 </tbody></table></div>
-                <div class="sdash-panel-footer"><a class="sdash-view-all" href="{{ route('staff.audits') }}">View All Audits <span aria-hidden="true">→</span></a></div>
+                <div class="sdash-panel-footer">
+                    <div class="sdash-panel-pager">{{ $recentAudits->links() }}</div>
+                    <a class="sdash-view-all" href="{{ route('staff.audits') }}">View All Audits <span aria-hidden="true">→</span></a>
+                </div>
             </section>
         </div>
     </section>
@@ -68,6 +87,22 @@
             }
             updateClock();
             setInterval(updateClock, 1000);
+
+            var toggleBtn = document.getElementById('sdashToggleStats');
+            var toggleLabel = document.getElementById('sdashToggleLabel');
+            var extraCards = document.querySelectorAll('#sdashStatsGrid .sdash-stat-extra');
+
+            if (toggleBtn && extraCards.length) {
+                toggleBtn.addEventListener('click', function () {
+                    var expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+                    var next = !expanded;
+                    toggleBtn.setAttribute('aria-expanded', String(next));
+                    if (toggleLabel) toggleLabel.textContent = next ? 'Show less' : 'Show 2 more';
+                    extraCards.forEach(function (card) {
+                        card.hidden = !next;
+                    });
+                });
+            }
         })();
     </script>
 </x-staff-layout>
