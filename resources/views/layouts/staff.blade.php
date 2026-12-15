@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="{{ asset('css/photoline-confirm.css') }}">
 </head>
 <body class="staffui-body">
-    @php($staffUser = auth('staff')->user())
+    @php $staffUser = auth('staff')->user(); @endphp
 
     <div class="staffui-shell">
         <div class="staffui-backdrop" id="staffuiBackdrop" aria-hidden="true"></div>
@@ -121,8 +121,10 @@
     </div>
 
     @if ($otherStaffAccounts->isNotEmpty())
-        @php($switchHasError = $errors->switchStaff->any())
-        @php($oldSwitchId = old('switch_staff_id'))
+        @php
+            $switchHasError = $errors->switchStaff->any();
+            $oldSwitchId = old('switch_staff_id');
+        @endphp
         <div class="staffui-switch-overlay {{ $switchHasError ? 'is-open' : '' }}" id="staffuiSwitchOverlay" role="dialog" aria-modal="true" aria-labelledby="staffuiSwitchTitle" @unless ($switchHasError) hidden @endunless>
             <div class="staffui-switch-modal">
                 <div class="staffui-switch-head">
@@ -137,7 +139,7 @@
 
                     <div class="staffui-switch-list">
                         @foreach ($otherStaffAccounts as $member)
-                            @php($selected = (string) $oldSwitchId === (string) $member->id)
+                            @php $selected = (string) $oldSwitchId === (string) $member->id; @endphp
                             <button type="button"
                                     class="staffui-switch-chip {{ $selected ? 'is-selected' : '' }}"
                                     data-staff-id="{{ $member->id }}"
