@@ -27,6 +27,14 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->input('login_mode') === 'staff_quick') {
+            return [
+                'login_mode' => ['required', 'in:staff_quick'],
+                'staff_id' => ['required', 'integer', 'exists:staff,id'],
+                'password' => ['required', 'string'],
+            ];
+        }
+
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -42,8 +50,29 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = $this->only('email', 'password');
         $remember = $this->boolean('remember');
+
+        if ($this->input('login_mode') === 'staff_quick') {
+            $ok = Auth::guard('staff')->attempt([
+                'id' => (int) $this->input('staff_id'),
+                'password' => (string) $this->input('password'),
+            ], $remember);
+
+            if ($ok) {
+                Auth::guard('web')->logout();
+                RateLimiter::clear($this->throttleKey());
+
+                return;
+            }
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'password' => 'Incorrect password for the selected staff account.',
+            ]);
+        }
+
+        $credentials = $this->only('email', 'password');
 
         // 1) Branch manager account (users table)
         if (Auth::guard('web')->attempt($credentials, $remember)) {
@@ -77,9 +106,10 @@ class LoginRequest extends FormRequest
         event(new Lockout($this));
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
+        $field = $this->input('login_mode') === 'staff_quick' ? 'password' : 'email';
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            $field => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -91,6 +121,10 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $identifier = $this->input('login_mode') === 'staff_quick'
+            ? 'staff:' . (int) $this->input('staff_id')
+            : Str::lower($this->string('email'));
+
+        return Str::transliterate($identifier.'|'.$this->ip());
     }
 }

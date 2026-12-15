@@ -24,7 +24,7 @@ class StaffController extends Controller
             'email',
             '!=',
             'photolinemanager@gmail.com'
-        )->latest()->paginate(10);
+        )->latest()->paginate(10)->withQueryString();
 
         return view('branch-manager.users.index', compact('staff'));
     }
@@ -46,18 +46,16 @@ class StaffController extends Controller
             'password' => ['required', 'string', 'min:8'],
         ]);
 
-        $nextId = (Staff::max('id') ?? 0) + 1;
-
-        $validated['staff_id'] = 'STF-' . str_pad(
-            $nextId,
-            6,
-            '0',
-            STR_PAD_LEFT
-        );
-
         $validated['password'] = Hash::make($validated['password']);
 
-        Staff::create($validated);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($validated) {
+            $staff = Staff::create($validated + [
+                'staff_id' => 'TMP-' . strtoupper(bin2hex(random_bytes(4))),
+            ]);
+            $staff->update([
+                'staff_id' => 'STF-' . str_pad((string) $staff->id, 6, '0', STR_PAD_LEFT),
+            ]);
+        });
 
         return redirect()
             ->route('branch-manager.users.index')

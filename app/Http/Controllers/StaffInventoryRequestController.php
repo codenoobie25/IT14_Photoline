@@ -28,7 +28,7 @@ class StaffInventoryRequestController extends Controller
     public function create(Request $request)
     {
         $type = $request->query('type');
-        abort_unless(array_key_exists($type, InventoryRequest::TYPES), 404);
+        abort_unless(is_string($type) && array_key_exists($type, InventoryRequest::TYPES), 404);
 
         if ($type === 'add') {
             // new item: the type comes from whichever side of the switch staff was on
@@ -36,7 +36,9 @@ class StaffInventoryRequestController extends Controller
             $itemType = InventoryItem::validType($request->query('item_type'));
         } else {
             // existing item: it already has a type
-            $item = InventoryItem::findOrFail($request->query('item'));
+            $itemId = $request->query('item');
+            abort_unless(is_scalar($itemId) && ctype_digit((string) $itemId), 404);
+            $item = InventoryItem::findOrFail((int) $itemId);
             $itemType = $item->item_type;
         }
 
@@ -57,7 +59,7 @@ class StaffInventoryRequestController extends Controller
             $itemType = InventoryItem::validType($request->input('item_type'));
 
             $data = $request->validate(InventoryItem::detailRules($itemType) + [
-                'quantity' => ['required', 'integer', 'min:0'],
+                'quantity' => ['required', 'integer', 'min:0', 'max:2147483647'],
                 'reason' => $reasonOptional,
             ]);
             $payload = Arr::only($data, [...InventoryItem::DETAIL_FIELDS, 'quantity']);

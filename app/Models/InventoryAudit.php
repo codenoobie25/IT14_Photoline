@@ -11,7 +11,6 @@ class InventoryAudit extends Model
         'audit_number',
         'audit_date',
         'auditor_name',
-        'auditor_role',
         'staff_id',
         'status',
         'remarks',

@@ -77,7 +77,7 @@ class InventoryItem extends Model
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::in(self::CATEGORIES[$itemType])],
             'unit' => ['required', 'string', 'max:30'],
-            'reorder_level' => ['required', 'integer', 'min:0'],
+            'reorder_level' => ['required', 'integer', 'min:0', 'max:2147483647'],
             'unit_price' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'description' => ['nullable', 'string', 'max:1000'],
             'expiry_date' => ['nullable', 'date'],

@@ -132,6 +132,9 @@
                         </tfoot>
                     </table>
                 </div>
+                @if (method_exists($report['audits'], 'links'))
+                    <div class="report-pager">{{ $report['audits']->links() }}</div>
+                @endif
 
                 @if ($report['repeat']->isEmpty())
                     <p class="report-empty">Every counted item matched what was recorded.</p>
@@ -374,6 +377,9 @@
                         </tbody>
                     </table>
                 </div>
+                @if (method_exists($report['rows'], 'links'))
+                    <div class="report-pager">{{ $report['rows']->links() }}</div>
+                @endif
             @endif
         @endif
 

@@ -68,6 +68,21 @@
                     </div>
                 </div>
 
+                @php
+                    $otherStaffAccounts = \App\Models\Staff::where('email', '!=', 'photolinemanager@gmail.com')
+                        ->where('id', '!=', $staffUser?->id)
+                        ->orderBy('first_name')
+                        ->orderBy('last_name')
+                        ->get(['id', 'staff_id', 'first_name', 'middle_name', 'last_name', 'position']);
+                @endphp
+
+                @if ($otherStaffAccounts->isNotEmpty())
+                    <button type="button" class="staffui-switch-btn" id="staffuiSwitchOpen">
+                        <span class="staffui-icon" aria-hidden="true">⇄</span>
+                        <span>Switch Staff</span>
+                    </button>
+                @endif
+
                 <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out?" data-confirm-title="Log out" data-confirm-ok="Log out">
                     @csrf
                     <button type="submit" class="staffui-logout">
@@ -105,6 +120,56 @@
         </div>
     </div>
 
+    @if ($otherStaffAccounts->isNotEmpty())
+        @php($switchHasError = $errors->switchStaff->any())
+        @php($oldSwitchId = old('switch_staff_id'))
+        <div class="staffui-switch-overlay {{ $switchHasError ? 'is-open' : '' }}" id="staffuiSwitchOverlay" role="dialog" aria-modal="true" aria-labelledby="staffuiSwitchTitle" @unless ($switchHasError) hidden @endunless>
+            <div class="staffui-switch-modal">
+                <div class="staffui-switch-head">
+                    <h2 id="staffuiSwitchTitle">Switch Staff Account</h2>
+                    <button type="button" class="staffui-switch-close" id="staffuiSwitchClose" aria-label="Close">&times;</button>
+                </div>
+                <p class="staffui-switch-sub">Tap the next staff member and enter their password.</p>
+
+                <form method="POST" action="{{ route('staff.switch-account') }}" id="staffuiSwitchForm">
+                    @csrf
+                    <input type="hidden" name="staff_id" id="switchStaffIdInput" value="{{ $oldSwitchId }}">
+
+                    <div class="staffui-switch-list">
+                        @foreach ($otherStaffAccounts as $member)
+                            @php($selected = (string) $oldSwitchId === (string) $member->id)
+                            <button type="button"
+                                    class="staffui-switch-chip {{ $selected ? 'is-selected' : '' }}"
+                                    data-staff-id="{{ $member->id }}"
+                                    aria-pressed="{{ $selected ? 'true' : 'false' }}">
+                                <span class="staffui-switch-avatar" aria-hidden="true">{{ strtoupper(substr($member->first_name ?? 'S', 0, 1)) }}</span>
+                                <span class="staffui-switch-meta">
+                                    <strong>{{ $member->full_name }}</strong>
+                                    <small>{{ $member->position ?: 'Staff' }} &middot; {{ $member->staff_id }}</small>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="staffui-switch-err" id="switchSelectErr" style="display:none">Please select a staff account first.</div>
+                    @if ($errors->switchStaff->has('password'))
+                        <div class="staffui-switch-err">{{ $errors->switchStaff->first('password') }}</div>
+                    @endif
+
+                    <div class="staffui-field" style="margin-top:12px">
+                        <label for="switchStaffPassword">Password</label>
+                        <input id="switchStaffPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter staff password">
+                    </div>
+
+                    <div class="staffui-switch-actions">
+                        <button type="button" class="staffui-btn staffui-btn-outline" id="staffuiSwitchCancel">Cancel</button>
+                        <button type="submit" class="staffui-btn">Switch Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     <script>
         (function () {
             var toggle = document.getElementById('staffuiToggle');
@@ -124,10 +189,67 @@
             });
             if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
             if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); toggle.focus(); });
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+
+            var switchOpen = document.getElementById('staffuiSwitchOpen');
+            var switchOverlay = document.getElementById('staffuiSwitchOverlay');
+            var switchClose = document.getElementById('staffuiSwitchClose');
+            var switchCancel = document.getElementById('staffuiSwitchCancel');
+            var switchForm = document.getElementById('staffuiSwitchForm');
+            var switchIdInput = document.getElementById('switchStaffIdInput');
+            var switchPwd = document.getElementById('switchStaffPassword');
+            var switchSelectErr = document.getElementById('switchSelectErr');
+
+            function setSwitchOpen(open) {
+                if (!switchOverlay) return;
+                switchOverlay.hidden = !open;
+                switchOverlay.classList.toggle('is-open', open);
+                document.body.style.overflow = open ? 'hidden' : '';
+                if (open) {
                     setOpen(false);
-                    toggle.focus();
+                    if (switchIdInput && switchIdInput.value && switchPwd) {
+                        switchPwd.focus();
+                    }
+                }
+            }
+
+            if (switchOpen) switchOpen.addEventListener('click', function () { setSwitchOpen(true); });
+            if (switchClose) switchClose.addEventListener('click', function () { setSwitchOpen(false); });
+            if (switchCancel) switchCancel.addEventListener('click', function () { setSwitchOpen(false); });
+            if (switchOverlay) {
+                switchOverlay.addEventListener('click', function (e) {
+                    if (e.target === switchOverlay) setSwitchOpen(false);
+                });
+                switchOverlay.querySelectorAll('.staffui-switch-chip').forEach(function (chip) {
+                    chip.addEventListener('click', function () {
+                        switchOverlay.querySelectorAll('.staffui-switch-chip').forEach(function (c) {
+                            c.classList.remove('is-selected');
+                            c.setAttribute('aria-pressed', 'false');
+                        });
+                        chip.classList.add('is-selected');
+                        chip.setAttribute('aria-pressed', 'true');
+                        if (switchIdInput) switchIdInput.value = chip.dataset.staffId;
+                        if (switchSelectErr) switchSelectErr.style.display = 'none';
+                        if (switchPwd) switchPwd.focus();
+                    });
+                });
+            }
+            if (switchForm) {
+                switchForm.addEventListener('submit', function (e) {
+                    if (!switchIdInput || !switchIdInput.value) {
+                        e.preventDefault();
+                        if (switchSelectErr) switchSelectErr.style.display = 'block';
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (switchOverlay && !switchOverlay.hidden) {
+                        setSwitchOpen(false);
+                    } else if (sidebar.classList.contains('is-open')) {
+                        setOpen(false);
+                        toggle.focus();
+                    }
                 }
             });
         })();

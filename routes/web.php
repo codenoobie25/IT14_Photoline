@@ -96,6 +96,8 @@ Route::middleware('auth:staff')
     ->name('staff.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
+        Route::post('/switch-account', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'switchStaff'])
+            ->name('switch-account');
 
         // Customer transactions
         Route::get('/transactions', [CustomerTransactionController::class, 'staffIndex'])->name('transactions');

@@ -419,7 +419,7 @@ class CustomerTransactionController extends Controller
                 $detail['service_type'] = 'Merchandise';
                 $detail['service_size'] = null;
                 $detail['print_layout'] = null;
-                $detail['description'] = $item->name;
+                $detail['description'] = \Illuminate\Support\Str::limit($item->name, 150, '');
                 $detail['amount'] = number_format((float) $item->unit_price, 2, '.', '');
                 $detail['inventory_item_id'] = $item->id;
                 $subtotalCents += (int) round((float) $item->unit_price * 100) * $quantity;
@@ -489,6 +489,9 @@ class CustomerTransactionController extends Controller
 
     private function filteredTransactions(Request $request)
     {
+        $dateFrom = $this->validDate($request->query('date_from'));
+        $dateTo = $this->validDate($request->query('date_to'));
+
         return CustomerTransaction::query()
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = trim($request->string('search')->toString());
@@ -499,8 +502,19 @@ class CustomerTransactionController extends Controller
             })
             ->when($request->filled('status') && in_array($request->status, ['Pending', 'Completed', 'Voided'], true),
                 fn ($query) => $query->where('status', $request->status))
-            ->when($request->filled('date_from'), fn ($query) => $query->whereDate('transaction_date', '>=', $request->date_from))
-            ->when($request->filled('date_to'), fn ($query) => $query->whereDate('transaction_date', '<=', $request->date_to));
+            ->when($dateFrom, fn ($query) => $query->whereDate('transaction_date', '>=', $dateFrom))
+            ->when($dateTo, fn ($query) => $query->whereDate('transaction_date', '<=', $dateTo));
+    }
+
+    private function validDate(mixed $value): ?string
+    {
+        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $parsed && $parsed->format('Y-m-d') === $value ? $value : null;
     }
 
     private function ensureVoidable(CustomerTransaction $transaction): void

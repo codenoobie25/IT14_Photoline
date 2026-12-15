@@ -12,3 +12,4 @@
 .bmdash-expand-btn:focus-visible{outline:2px solid #1769e8;outline-offset:2px}
 .bmdash-expand-icon{display:inline-block;transition:transform .2s ease}
 .bmdash-expand-btn[aria-expanded="true"] .bmdash-expand-icon{transform:rotate(180deg)}
+.bmdash-stat strong,.bmdash-stat-foot{width:100%;text-align:right}
