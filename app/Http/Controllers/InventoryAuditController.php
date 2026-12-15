@@ -15,16 +15,20 @@ class InventoryAuditController extends Controller
     {
         $dateFrom = $this->validDate($request->query('date_from'));
         $dateTo = $this->validDate($request->query('date_to'));
+        $auditor = is_string($request->query('auditor')) ? trim($request->query('auditor')) : '';
+        $product = is_string($request->query('product')) ? trim($request->query('product')) : '';
 
         // The manager only sees FINISHED audits. Drafts are still being counted by staff,
         // so they are neither listed nor included in any of the numbers below.
         $finalized = fn () => InventoryAudit::query()
             ->where('status', 'finalized')
-            ->when($request->filled('auditor'), fn ($query) => $query->where('auditor_name', 'like', '%' . $request->auditor . '%'))
-            ->when($request->filled('product'), fn ($query) => $query->whereHas('items', fn ($items) => $items
-                ->where(fn ($match) => $match
-                    ->where('item_name', 'like', '%' . $request->product . '%')
-                    ->orWhere('item_code', 'like', '%' . $request->product . '%'))))
+            ->when($auditor !== '', fn ($query) => $query->whereRaw('LOWER(auditor_name) LIKE ?', ['%' . strtolower($auditor) . '%']))
+            ->when($product !== '', fn ($query) => $query->whereHas('items', fn ($items) => $items
+                ->where(function ($match) use ($product) {
+                    $needle = '%' . strtolower($product) . '%';
+                    $match->whereRaw('LOWER(item_name) LIKE ?', [$needle])
+                        ->orWhereRaw('LOWER(item_code) LIKE ?', [$needle]);
+                })))
             ->when($dateFrom, fn ($query) => $query->whereDate('audit_date', '>=', $dateFrom))
             ->when($dateTo, fn ($query) => $query->whereDate('audit_date', '<=', $dateTo));
 
@@ -56,6 +60,9 @@ class InventoryAuditController extends Controller
         $staffId = auth('staff')->id();
         $dateFrom = $this->validDate($request->query('date_from'));
         $dateTo = $this->validDate($request->query('date_to'));
+        $status = $request->query('status');
+        $auditor = is_string($request->query('auditor')) ? trim($request->query('auditor')) : '';
+        $product = is_string($request->query('product')) ? trim($request->query('product')) : '';
 
         $audits = InventoryAudit::query()
             ->where('staff_id', $staffId)
@@ -63,12 +70,15 @@ class InventoryAuditController extends Controller
             ->with('items')
             ->when($dateFrom, fn ($query) => $query->whereDate('audit_date', '>=', $dateFrom))
             ->when($dateTo, fn ($query) => $query->whereDate('audit_date', '<=', $dateTo))
-            ->when($request->filled('status') && $request->status !== 'all', fn ($query) => $query->where('status', $request->status))
-            ->when($request->filled('auditor'), fn ($query) => $query->where('auditor_name', 'like', '%' . $request->auditor . '%'))
-            ->when($request->filled('product'), function ($query) use ($request) {
-                $query->whereHas('items', function ($items) use ($request) {
-                    $items->where('item_name', 'like', '%' . $request->product . '%')
-                        ->orWhere('item_code', 'like', '%' . $request->product . '%');
+            ->when(is_string($status) && in_array($status, ['draft', 'finalized'], true), fn ($query) => $query->where('status', $status))
+            ->when($auditor !== '', fn ($query) => $query->whereRaw('LOWER(auditor_name) LIKE ?', ['%' . strtolower($auditor) . '%']))
+            ->when($product !== '', function ($query) use ($product) {
+                $needle = '%' . strtolower($product) . '%';
+                $query->whereHas('items', function ($items) use ($needle) {
+                    $items->where(function ($match) use ($needle) {
+                        $match->whereRaw('LOWER(item_name) LIKE ?', [$needle])
+                            ->orWhereRaw('LOWER(item_code) LIKE ?', [$needle]);
+                    });
                 });
             })
             ->latest('audit_date')
@@ -246,7 +256,7 @@ class InventoryAuditController extends Controller
             ? $request->validate([
                 'items' => ['required', 'array'],
                 'items.*.physical_quantity' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
-                'items.*.remarks' => ['nullable', 'string', 'max:500'],
+                'items.*.remarks' => ['nullable', 'string', 'max:1000'],
             ])
             : null;
 
@@ -269,6 +279,7 @@ class InventoryAuditController extends Controller
                         : null;
                     $item->update([
                         'physical_quantity' => $physical,
+                        'counted_quantity' => $physical ?? 0,
                         'remarks' => isset($row['remarks']) ? (trim((string) $row['remarks']) ?: null) : $item->remarks,
                         'counted_at' => $physical !== null ? ($item->counted_at ?? now()) : null,
                     ]);
@@ -294,6 +305,7 @@ class InventoryAuditController extends Controller
 
                 $item->update([
                     'recorded_quantity' => $recorded,
+                    'counted_quantity' => (int) $item->physical_quantity,
                     'discrepancy' => $difference,
                     'status' => $difference < 0 ? 'Shortage' : ($difference > 0 ? 'Excess' : 'Matched'),
                 ]);

@@ -14,6 +14,9 @@ class StaffInventoryRequestController extends Controller
     public function index(Request $request)
     {
         $status = $request->query('status', 'all');
+        if (! is_string($status) || ! in_array($status, ['pending', 'approved', 'declined', 'all'], true)) {
+            $status = 'all';
+        }
 
         $requests = auth('staff')->user()->inventoryRequests()
             ->with(['item', 'reviewer'])
@@ -66,8 +69,8 @@ class StaffInventoryRequestController extends Controller
             $payload['item_type'] = $itemType;
             $itemName = $data['name'];
         } else {
-            $request->validate(['item_id' => ['required', 'exists:inventory_items,id']]);
-            $item = InventoryItem::findOrFail($request->input('item_id'));
+            $request->validate(['item_id' => ['required', 'integer', 'exists:inventory_items,id']]);
+            $item = InventoryItem::findOrFail((int) $request->input('item_id'));
             $itemName = $item->name;
 
             if ($type === 'edit') {
@@ -76,6 +79,9 @@ class StaffInventoryRequestController extends Controller
 
                 $unchanged = collect($payload)->every(function ($new, $key) use ($item) {
                     $old = $item->{$key};
+                    if ($old instanceof \DateTimeInterface) {
+                        $old = $old->format('Y-m-d');
+                    }
                     return (is_numeric($old) && is_numeric($new))
                         ? abs((float) $old - (float) $new) < 0.005
                         : (string) $old === (string) $new;

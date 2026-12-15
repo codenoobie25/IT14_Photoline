@@ -65,9 +65,9 @@ class InventoryItem extends Model
     }
 
     /** Takes whatever came from the URL and gives back a real type (merchandise if it's missing or wrong). */
-    public static function validType(?string $type): string
+    public static function validType(mixed $type): string
     {
-        return array_key_exists($type ?? '', self::TYPES) ? $type : 'merchandise';
+        return is_string($type) && array_key_exists($type, self::TYPES) ? $type : 'merchandise';
     }
 
     /** Validation rules for an item's details. The category has to belong to the item's type. */
@@ -145,14 +145,20 @@ class InventoryItem extends Model
         return $flags;
     }
 
-    public function scopeFilter(Builder $query, string $itemType, ?string $search, ?string $category, ?string $stock): Builder
+    public function scopeFilter(Builder $query, string $itemType, mixed $search, mixed $category, mixed $stock): Builder
     {
+        $search = is_string($search) ? trim($search) : null;
+        $category = is_string($category) ? trim($category) : null;
+        $stock = is_string($stock) ? $stock : null;
+
         return $query
             ->where('item_type', $itemType)
-            ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")->orWhere('item_code', 'like', "%{$search}%");
+            ->when($search !== null && $search !== '', fn ($q) => $q->where(function ($q) use ($search) {
+                $needle = '%' . strtolower($search) . '%';
+                $q->whereRaw('LOWER(name) LIKE ?', [$needle])
+                    ->orWhereRaw('LOWER(item_code) LIKE ?', [$needle]);
             }))
-            ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($category !== null && $category !== '', fn ($q) => $q->where('category', $category))
             ->when($stock === 'low', fn ($q) => $q->whereColumn('quantity', '<=', 'reorder_level'));
     }
 }

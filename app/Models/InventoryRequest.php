@@ -100,6 +100,9 @@ class InventoryRequest extends Model
                         continue;
                     }
                     $old = $item->{$key};
+                    if ($old instanceof \DateTimeInterface) {
+                        $old = $old->format('Y-m-d');
+                    }
                     $new = $p[$key];
                     $same = (is_numeric($old) && is_numeric($new))
                         ? abs((float) $old - (float) $new) < 0.005
@@ -205,6 +208,9 @@ class InventoryRequest extends Model
                 $newQty = $item->quantity + (int) ($p['adjustment'] ?? 0);
                 if ($newQty < 0) {
                     throw new RuntimeException("Not enough stock: only {$item->quantity} {$item->unit} available now, so this removal cannot be approved.");
+                }
+                if ($newQty > 2147483647) {
+                    throw new RuntimeException('Stock quantity cannot exceed the maximum supported value (2,147,483,647).');
                 }
                 $item->update(['quantity' => $newQty]);
                 break;

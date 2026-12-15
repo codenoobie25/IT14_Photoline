@@ -12,11 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
         // Already-signed-in people who open /login go to their own dashboard
         $middleware->redirectUsersTo(function () {
             return Auth::guard('staff')->check()
                 ? route('staff.dashboard')
-                : route('branch-manager.dashboard');
+                : route('dashboard');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

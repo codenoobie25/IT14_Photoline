@@ -11,7 +11,7 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ asset('css/staff-layout.css') }}?v={{ filemtime(public_path('css/staff-layout.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/photoline-confirm.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/photoline-confirm.css') }}?v={{ filemtime(public_path('css/photoline-confirm.css')) }}">
 </head>
 <body class="staffui-body">
     @php $staffUser = auth('staff')->user(); @endphp
@@ -123,7 +123,7 @@
     @if ($otherStaffAccounts->isNotEmpty())
         @php
             $switchHasError = $errors->switchStaff->any();
-            $oldSwitchId = old('switch_staff_id');
+            $oldSwitchId = old('switch_staff_id', old('staff_id'));
         @endphp
         <div class="staffui-switch-overlay {{ $switchHasError ? 'is-open' : '' }}" id="staffuiSwitchOverlay" role="dialog" aria-modal="true" aria-labelledby="staffuiSwitchTitle" @unless ($switchHasError) hidden @endunless>
             <div class="staffui-switch-modal">
@@ -154,6 +154,9 @@
                     </div>
 
                     <div class="staffui-switch-err" id="switchSelectErr" style="display:none">Please select a staff account first.</div>
+                    @if ($errors->switchStaff->has('staff_id'))
+                        <div class="staffui-switch-err">{{ $errors->switchStaff->first('staff_id') }}</div>
+                    @endif
                     @if ($errors->switchStaff->has('password'))
                         <div class="staffui-switch-err">{{ $errors->switchStaff->first('password') }}</div>
                     @endif
@@ -256,6 +259,6 @@
             });
         })();
     </script>
-    <script src="{{ asset('js/photoline-confirm.js') }}"></script>
+    <script src="{{ asset('js/photoline-confirm.js') }}?v={{ filemtime(public_path('js/photoline-confirm.js')) }}"></script>
 </body>
 </html>

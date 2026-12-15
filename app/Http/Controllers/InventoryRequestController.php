@@ -12,6 +12,9 @@ class InventoryRequestController extends Controller
     public function index(Request $request)
     {
         $status = $request->query('status', 'pending');
+        if (! is_string($status) || ! in_array($status, ['pending', 'approved', 'declined', 'all'], true)) {
+            $status = 'pending';
+        }
 
         $requests = InventoryRequest::with(['item', 'staff', 'reviewer'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
