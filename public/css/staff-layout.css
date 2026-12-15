@@ -488,5 +488,77 @@ a.pl-page-link:focus-visible { outline: 2px solid #1769e8; outline-offset: 2px; 
 .staffui-nav-chevron { margin-left: auto; font-size: 12px; transition: transform .15s ease; }
 .staffui-nav-group[open] > summary .staffui-nav-chevron { transform: rotate(180deg); }
 .staffui-submenu { display: grid; gap: 4px; padding: 4px 0 8px 42px; }
+
+/* Quick Switch Staff button & modal */
+.staffui-switch-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.staffui-switch-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.staffui-switch-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+.staffui-switch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 35, 70, 0.55);
+}
+.staffui-switch-overlay[hidden] { display: none !important; }
+.staffui-switch-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 22px 24px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(15, 35, 70, 0.28);
+}
+.staffui-switch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.staffui-switch-head h2 { margin: 0; font-size: 18px; font-weight: 800; color: #172033; }
+.staffui-switch-close {
+    width: 32px; height: 32px; border: 1px solid #d9e2ee; border-radius: 8px;
+    background: #fff; color: #52627a; font-size: 20px; line-height: 1; cursor: pointer;
+}
+.staffui-switch-sub { margin: 6px 0 14px; color: #52627a; font-size: 13px; }
+.staffui-switch-list { display: grid; gap: 8px; max-height: 210px; overflow-y: auto; }
+.staffui-switch-chip {
+    display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px;
+    border: 1px solid #d9e2ee; border-radius: 9px; background: #f9fbfe;
+    text-align: left; font-family: inherit; cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+.staffui-switch-chip:hover { border-color: #93c5fd; background: #f0f6ff; }
+.staffui-switch-chip.is-selected { border-color: #1769e8; background: #eaf2ff; box-shadow: 0 0 0 2px rgba(23,105,232,.15); }
+.staffui-switch-avatar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%; background: #1769e8;
+    color: #fff; font-size: 13px; font-weight: 800; flex-shrink: 0;
+}
+.staffui-switch-meta { display: flex; flex-direction: column; min-width: 0; }
+.staffui-switch-meta strong { color: #172033; font-size: 13px; font-weight: 700; }
+.staffui-switch-meta small { color: #52627a; font-size: 11px; }
+.staffui-switch-err { margin-top: 8px; color: #b91c1c; font-size: 12px; font-weight: 600; }
+.staffui-switch-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .staffui-sub-link { display: block; padding: 9px 12px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 13px; opacity: .82; }
 .staffui-sub-link:hover, .staffui-sub-link.is-active { opacity: 1; background: rgba(255,255,255,.10); }

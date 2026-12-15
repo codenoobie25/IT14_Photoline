@@ -13,6 +13,9 @@ class InventoryAuditController extends Controller
 {
     public function managerIndex(Request $request)
     {
+        $dateFrom = $this->validDate($request->query('date_from'));
+        $dateTo = $this->validDate($request->query('date_to'));
+
         // The manager only sees FINISHED audits. Drafts are still being counted by staff,
         // so they are neither listed nor included in any of the numbers below.
         $finalized = fn () => InventoryAudit::query()
@@ -22,8 +25,8 @@ class InventoryAuditController extends Controller
                 ->where(fn ($match) => $match
                     ->where('item_name', 'like', '%' . $request->product . '%')
                     ->orWhere('item_code', 'like', '%' . $request->product . '%'))))
-            ->when($request->filled('date_from'), fn ($query) => $query->whereDate('audit_date', '>=', $request->date_from))
-            ->when($request->filled('date_to'), fn ($query) => $query->whereDate('audit_date', '<=', $request->date_to));
+            ->when($dateFrom, fn ($query) => $query->whereDate('audit_date', '>=', $dateFrom))
+            ->when($dateTo, fn ($query) => $query->whereDate('audit_date', '<=', $dateTo));
 
         $audits = $finalized()
             ->withCount([
@@ -51,13 +54,15 @@ class InventoryAuditController extends Controller
     public function staffIndex(Request $request)
     {
         $staffId = auth('staff')->id();
+        $dateFrom = $this->validDate($request->query('date_from'));
+        $dateTo = $this->validDate($request->query('date_to'));
 
         $audits = InventoryAudit::query()
             ->where('staff_id', $staffId)
             ->withCount('items')
             ->with('items')
-            ->when($request->filled('date_from'), fn ($query) => $query->whereDate('audit_date', '>=', $request->date_from))
-            ->when($request->filled('date_to'), fn ($query) => $query->whereDate('audit_date', '<=', $request->date_to))
+            ->when($dateFrom, fn ($query) => $query->whereDate('audit_date', '>=', $dateFrom))
+            ->when($dateTo, fn ($query) => $query->whereDate('audit_date', '<=', $dateTo))
             ->when($request->filled('status') && $request->status !== 'all', fn ($query) => $query->where('status', $request->status))
             ->when($request->filled('auditor'), fn ($query) => $query->where('auditor_name', 'like', '%' . $request->auditor . '%'))
             ->when($request->filled('product'), function ($query) use ($request) {
@@ -71,16 +76,16 @@ class InventoryAuditController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $summaryItems = InventoryAuditItem::query()->whereHas('audit', function ($query) use ($staffId, $request) {
+        $summaryItems = InventoryAuditItem::query()->whereHas('audit', function ($query) use ($staffId, $dateFrom, $dateTo) {
             $query->where('staff_id', $staffId)
-                ->when($request->filled('date_from'), fn ($q) => $q->whereDate('audit_date', '>=', $request->date_from))
-                ->when($request->filled('date_to'), fn ($q) => $q->whereDate('audit_date', '<=', $request->date_to));
+                ->when($dateFrom, fn ($q) => $q->whereDate('audit_date', '>=', $dateFrom))
+                ->when($dateTo, fn ($q) => $q->whereDate('audit_date', '<=', $dateTo));
         });
 
         $summary = [
             'audits' => InventoryAudit::where('staff_id', $staffId)
-                ->when($request->filled('date_from'), fn ($q) => $q->whereDate('audit_date', '>=', $request->date_from))
-                ->when($request->filled('date_to'), fn ($q) => $q->whereDate('audit_date', '<=', $request->date_to))
+                ->when($dateFrom, fn ($q) => $q->whereDate('audit_date', '>=', $dateFrom))
+                ->when($dateTo, fn ($q) => $q->whereDate('audit_date', '<=', $dateTo))
                 ->count(),
             'items_checked' => (clone $summaryItems)->whereNotNull('physical_quantity')->count(),
             'shortages' => (clone $summaryItems)->where('status', 'Shortage')->count(),
@@ -104,7 +109,6 @@ class InventoryAuditController extends Controller
                 'audit_number' => 'TEMP-' . strtoupper(bin2hex(random_bytes(4))),
                 'audit_date' => now()->toDateString(),
                 'auditor_name' => $staff->full_name,
-                'auditor_role' => $staff->position ?? 'Staff',
                 'staff_id' => $staff->id,
                 'status' => 'draft',
             ]);
@@ -144,7 +148,6 @@ class InventoryAuditController extends Controller
                 'audit_number' => 'TEMP-' . strtoupper(bin2hex(random_bytes(4))),
                 'audit_date' => $data['audit_date'],
                 'auditor_name' => $staff->full_name,
-                'auditor_role' => $staff->position ?? 'Staff',
                 'staff_id' => $staff->id,
                 'status' => 'draft',
             ]);
@@ -185,7 +188,7 @@ class InventoryAuditController extends Controller
 
         $data = $request->validate([
             'items' => ['sometimes', 'array'],
-            'items.*.physical_quantity' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
+            'items.*.physical_quantity' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
             'items.*.remarks' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -196,9 +199,12 @@ class InventoryAuditController extends Controller
                 abort(403, 'Finalized audits cannot be edited.');
             }
 
-
             foreach (($data['items'] ?? []) as $itemId => $values) {
-                $item = $lockedAudit->items()->whereKey($itemId)->first();
+                if (! is_numeric($itemId)) {
+                    continue;
+                }
+
+                $item = $lockedAudit->items()->whereKey((int) $itemId)->first();
 
                 if (! $item) {
                     continue;
@@ -306,5 +312,16 @@ class InventoryAuditController extends Controller
     private function ensureStaffOwnsAudit(InventoryAudit $audit): void
     {
         abort_unless((int) $audit->staff_id === (int) auth('staff')->id(), 403);
+    }
+
+    private function validDate(mixed $value): ?string
+    {
+        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $parsed && $parsed->format('Y-m-d') === $value ? $value : null;
     }
 }

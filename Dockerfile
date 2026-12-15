@@ -72,8 +72,11 @@ RUN mkdir -p storage/framework/cache \
 RUN chown -R www-data:www-data storage bootstrap/cache public/uploads \
     && chmod -R 775 storage bootstrap/cache public/uploads
 
+# Make entrypoint executable
+RUN chmod +x /var/www/html/docker-entrypoint.sh
+
 # Expose Render port
 EXPOSE 10000
 
-# Start Apache
-CMD ["apache2-foreground"]
+# Run pending migrations and start Apache
+CMD ["/var/www/html/docker-entrypoint.sh"]

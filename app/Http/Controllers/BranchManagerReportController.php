@@ -6,6 +6,8 @@ use App\Models\CustomerTransaction;
 use App\Models\InventoryAudit;
 use App\Models\InventoryItem;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 // Branch Manager reports (FR-3.1, 3.2, 3.4, 3.5). Read only: it never changes any record,
 // it just adds up what the other pages already store (audits, transactions, inventory, requests).
@@ -20,7 +22,23 @@ class BranchManagerReportController extends Controller
         [$from, $to, $range] = $this->period($request);
         $report = $this->build($type, $from, $to);
 
+        if ($type === 'audits' && isset($report['audits'])) {
+            $report['audits'] = $this->paginateCollection($report['audits'], $request, 10);
+        } elseif ($type === 'inventory' && isset($report['rows'])) {
+            $report['rows'] = $this->paginateCollection($report['rows'], $request, 10);
+        }
+
         return view('branch-manager.reports.index', compact('type', 'from', 'to', 'range', 'report'));
+    }
+
+    private function paginateCollection(Collection $items, Request $request, int $perPage = 10): LengthAwarePaginator
+    {
+        $page = max(1, (int) $request->query('page', 1));
+        $slice = $items->forPage($page, $perPage)->values();
+
+        return (new LengthAwarePaginator($slice, $items->count(), $perPage, $page, [
+            'path' => $request->url(),
+        ]))->withQueryString();
     }
 
     // ---------- Export (FR-3.5): the open report as a CSV file that Excel opens ----------
@@ -99,9 +117,9 @@ class BranchManagerReportController extends Controller
         if (in_array($range, self::RANGES, true)) {
             [$from, $to] = $this->presetDates($range);
         } elseif ($request->has('date_from') || $request->has('date_to')) {
-            // Dates typed in the From / To form. Empty dates mean no limit on that side.
-            $from = $request->query('date_from') ?: null;
-            $to = $request->query('date_to') ?: null;
+            // Dates typed in the From / To form. Empty or malformed dates mean no limit on that side.
+            $from = $this->validDate($request->query('date_from'));
+            $to = $this->validDate($request->query('date_to'));
             if ($from && $to && $from > $to) {
                 [$from, $to] = [$to, $from]; // wrong way round, swap
             }
@@ -119,6 +137,17 @@ class BranchManagerReportController extends Controller
         }
 
         return [$from, $to, $range];
+    }
+
+    private function validDate(mixed $value): ?string
+    {
+        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $parsed && $parsed->format('Y-m-d') === $value ? $value : null;
     }
 
     private function presetDates(string $range): array
