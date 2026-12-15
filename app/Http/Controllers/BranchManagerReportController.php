@@ -22,9 +22,7 @@ class BranchManagerReportController extends Controller
         [$from, $to, $range] = $this->period($request);
         $report = $this->build($type, $from, $to);
 
-        if ($type === 'audits' && isset($report['audits'])) {
-            $report['audits'] = $this->paginateCollection($report['audits'], $request, 10);
-        } elseif ($type === 'inventory' && isset($report['rows'])) {
+        if (in_array($type, ['audits', 'inventory'], true) && isset($report['rows']) && $report['rows'] instanceof Collection) {
             $report['rows'] = $this->paginateCollection($report['rows'], $request, 10);
         }
 
