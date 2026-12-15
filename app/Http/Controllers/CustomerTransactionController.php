@@ -181,18 +181,24 @@ class CustomerTransactionController extends Controller
                 ->with(['details', 'payments'])
                 ->firstOrFail();
 
+            if ($transaction->status === 'Voided') {
+                abort(403, 'Payments cannot be added to a voided transaction.');
+            }
+
             $balance = $transaction->balance;
 
             if ($balance <= 0) {
                 throw ValidationException::withMessages(['amount' => 'This transaction is already fully paid.']);
             }
 
+            $maxPayment = min($balance, 99999999.99);
+
             $data = $request->validate([
-                'amount' => ['required', 'numeric', 'min:0.01', 'max:' . $balance],
+                'amount' => ['required', 'numeric', 'min:0.01', 'max:' . $maxPayment],
                 'payment_type' => ['required', Rule::in(TransactionPayment::METHODS)],
                 'paid_at' => ['required', 'date', 'before_or_equal:now'],
             ], [
-                'amount.max' => 'The payment cannot be more than the remaining balance of ₱' . number_format($balance, 2) . '.',
+                'amount.max' => 'The payment cannot be more than the remaining balance of ₱' . number_format($maxPayment, 2) . '.',
             ]);
 
             $transaction->payments()->create([
@@ -491,17 +497,19 @@ class CustomerTransactionController extends Controller
     {
         $dateFrom = $this->validDate($request->query('date_from'));
         $dateTo = $this->validDate($request->query('date_to'));
+        $search = is_string($request->query('search')) ? trim($request->query('search')) : '';
+        $status = $request->query('status');
 
         return CustomerTransaction::query()
-            ->when($request->filled('search'), function ($query) use ($request) {
-                $search = trim($request->string('search')->toString());
-                $query->where(function ($subquery) use ($search) {
-                    $subquery->where('control_number', 'like', "%{$search}%")
-                        ->orWhere('customer_name', 'like', "%{$search}%");
+            ->when($search !== '', function ($query) use ($search) {
+                $needle = '%' . strtolower($search) . '%';
+                $query->where(function ($subquery) use ($needle) {
+                    $subquery->whereRaw('LOWER(control_number) LIKE ?', [$needle])
+                        ->orWhereRaw('LOWER(customer_name) LIKE ?', [$needle]);
                 });
             })
-            ->when($request->filled('status') && in_array($request->status, ['Pending', 'Completed', 'Voided'], true),
-                fn ($query) => $query->where('status', $request->status))
+            ->when(is_string($status) && in_array($status, ['Pending', 'Completed', 'Voided'], true),
+                fn ($query) => $query->where('status', $status))
             ->when($dateFrom, fn ($query) => $query->whereDate('transaction_date', '>=', $dateFrom))
             ->when($dateTo, fn ($query) => $query->whereDate('transaction_date', '<=', $dateTo));
     }

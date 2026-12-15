@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.photoline');
         Paginator::defaultSimpleView('vendor.pagination.photoline');
 
-        if (env('APP_ENV') === 'production') {
+        if (app()->environment('production')) {
             URL::forceScheme('https');
         }
     }

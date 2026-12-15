@@ -36,11 +36,15 @@ class StaffController extends Controller
 
     public function store(Request $request)
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'middle_name' => ['nullable', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:staff,email'],
+            'email' => ['required', 'email', 'max:255', Rule::notIn(['photolinemanager@gmail.com']), 'unique:staff,email'],
             'contact_number' => ['required', 'string', 'max:30'],
             'position' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:8'],
@@ -80,6 +84,10 @@ class StaffController extends Controller
     {
         $this->protectManager($staff);
 
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'middle_name' => ['nullable', 'string', 'max:255'],
@@ -88,6 +96,7 @@ class StaffController extends Controller
                 'required',
                 'email',
                 'max:255',
+                Rule::notIn(['photolinemanager@gmail.com']),
                 Rule::unique('staff', 'email')->ignore($staff->id),
             ],
             'contact_number' => ['required', 'string', 'max:30'],

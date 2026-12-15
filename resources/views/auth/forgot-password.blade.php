@@ -9,9 +9,9 @@
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
 
-        <div class="photoline-field">
-            <label for="email">Email Address</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+        <div class="photoline-form-group">
+            <label for="email" class="photoline-field-label">Email Address</label>
+            <input id="email" class="photoline-field" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
             @error('email')
                 <div class="photoline-error">{{ $message }}</div>
             @enderror

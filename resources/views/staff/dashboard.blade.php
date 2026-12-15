@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="{{ asset('css/staff-dashboard.css') }}?v={{ filemtime(public_path('css/staff-dashboard.css')) }}">
 
     <section class="sdash-page">
+        @if (session('success'))
+            <div class="staffui-alert staffui-alert-success" role="status" style="margin-bottom: 16px;">{{ session('success') }}</div>
+        @endif
+
         <header class="sdash-heading">
             <div><p class="sdash-eyebrow">STAFF PORTAL / OVERVIEW</p><h1>Welcome, {{ $staff->first_name }}!</h1></div>
             <div class="sdash-date" aria-live="off">

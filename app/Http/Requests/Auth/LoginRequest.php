@@ -72,7 +72,10 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        $credentials = $this->only('email', 'password');
+        $credentials = [
+            'email' => Str::lower(trim((string) $this->input('email'))),
+            'password' => (string) $this->input('password'),
+        ];
 
         // 1) Branch manager account (users table)
         if (Auth::guard('web')->attempt($credentials, $remember)) {

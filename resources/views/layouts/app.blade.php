@@ -13,8 +13,8 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <link rel="stylesheet" href="{{ asset('css/photoline-layout.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/photoline-confirm.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/photoline-layout.css') }}?v={{ filemtime(public_path('css/photoline-layout.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/photoline-confirm.css') }}?v={{ filemtime(public_path('css/photoline-confirm.css')) }}">
 </head>
 <body>
     @php
@@ -23,7 +23,6 @@
             request()->routeIs('branch-manager.users.*') => 'Staff Accounts',
             request()->routeIs('branch-manager.transactions.*') => 'Transactions',
             request()->routeIs('branch-manager.inventory.*') => 'Inventory',
-            request()->routeIs('branch-manager.service-material-rules.*') => 'Service Material Rules',
             request()->routeIs('branch-manager.inventory-requests.*') => 'Inventory Requests',
             request()->routeIs('branch-manager.audits.*') => 'Audit Records',
             request()->routeIs('branch-manager.reports.*') => 'Reports',
@@ -191,6 +190,6 @@
             });
         })();
     </script>
-    <script src="{{ asset('js/photoline-confirm.js') }}"></script>
+    <script src="{{ asset('js/photoline-confirm.js') }}?v={{ filemtime(public_path('js/photoline-confirm.js')) }}"></script>
 </body>
 </html>
